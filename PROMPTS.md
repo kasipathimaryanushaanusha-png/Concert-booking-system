@@ -18,5 +18,7 @@ Where the AI (Claude) was wrong, and what I did about it.
 - **What the AI did:** It wrote the page without seeing my route code, so it guessed field names (for example the event name and hold quantity).
 - **What I did:** I tested every step in the page (sign up, create event, hold, confirm, cancel) locally and on the live link before trusting it.
 
-## 4. 
-(Add anything else that went wrong, in your own words.)
+## 4. Cancel button on already-cancelled bookings
+- **What the AI wrote:** A "My bookings" list that shows a Cancel booking button on every booking.
+- **What went wrong:** After I cancelled a booking, the page still showed the Cancel button next to "Status: cancelled".
+- **What I did:** I noticed it while testing the cancel flow on my laptop. I will hide the button for cancelled bookings, and the server must still reject a second cancel, because the page alone can't be trusted.
