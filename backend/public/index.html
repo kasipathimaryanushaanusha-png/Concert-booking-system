@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeatLock</title>
+<style>
+:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b2e;--mute:#6b6880;--line:#dcd8e6;--accent:#4b2bd6;--ok:#0f7b4f;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#15131f;--card:#201d2e;--ink:#f1eefb;--mute:#a29db8;--line:#363248;--accent:#9d86ff;--ok:#4fd19a;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:2px solid var(--ink);flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:1.5rem;letter-spacing:.5px}
+main{max-width:760px;margin:0 auto;padding:16px}
+h2{font-size:1.15rem;margin:22px 0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
+input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);margin:3px 3px 3px 0;max-width:100%}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mute{color:var(--mute);font-size:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#msg{position:sticky;top:0;padding:10px 14px;display:none;font-family:system-ui,sans-serif;font-size:.95rem;z-index:5}
+#msg.ok{display:block;background:var(--ok);color:#fff}
+#msg.err{display:block;background:var(--bad);color:#fff}
+.hidden{display:none}
+.timer{font-variant-numeric:tabular-nums;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="msg" role="status"></div>
+<header>
+  <h1>SeatLock</h1>
+  <div id="who" class="mute"></div>
+</header>
+<main>
+
+<section id="authView">
+  <h2>Log in or sign up</h2>
+  <div class="box">
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <select id="role">
+      <option value="user">User (book seats)</option>
+      <option value="organiser">Organiser (create events)</option>
+    </select>
+    <div>
+      <button onclick="login()">Log in</button>
+      <button class="alt" onclick="signup()">Sign up</button>
+    </div>
+    <div class="mute">The role is used only when you sign up.</div>
+  </div>
+</section>
+
+<section id="appView" class="hidden">
+  <div class="row"><span></span><button class="alt" onclick="logout()">Log out</button></div>
+
+  <div id="createBox" class="hidden">
+    <h2>Create an event</h2>
+    <div class="box">
+      <input id="evName" placeholder="Event name">
+      <input id="evCap" type="number" min="1" placeholder="Capacity">
+      <button onclick="makeEvent()">Create event</button>
+    </div>
+  </div>
+
+  <h2>Events</h2>
+  <div class="row"><span class="mute">Seats left update when you refresh.</span><button class="alt" onclick="loadAll()">Refresh</button></div>
+  <div id="events"></div>
+
+  <h2>My holds</h2>
+  <div id="holds"></div>
+
+  <h2>My bookings</h2>
+  <div id="bookings"></div>
+</section>
+
+</main>
+<script>
+var token = localStorage.getItem("token");
+var role = localStorage.getItem("role") || "user";
+var tick = null;
+
+function show(text, kind){
+  var m = document.getElementById("msg");
+  m.textContent = text; m.className = kind;
+  setTimeout(function(){ m.className = ""; }, 6000);
+}
+function $(id){ return document.getElementById(id); }
+function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+async function api(method, path, body, extra){
+  var headers = {"Content-Type":"application/json"};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (extra) for (var k in extra) headers[k] = extra[k];
+  var res = await fetch(path, {method:method, headers:headers, body: body ? JSON.stringify(body) : undefined});
+  var data = {};
+  try { data = await res.json(); } catch(e) {}
+  if (!res.ok) throw new Error(data.error || data.message || ("Error " + res.status));
+  return data;
+}
+
+async function signup(){
+  try{
+    await api("POST","/api/auth/signup",{email:$("email").value, password:$("password").value, role:$("role").value});
+    role = $("role").value;
+    show("Signed up. Logging you in...","ok");
+    await login(true);
+  }catch(e){ show(e.message,"err"); }
+}
+async function login(keepRole){
+  try{
+    var d = await api("POST","/api/auth/login",{email:$("email").value, password:$("password").value});
+    token = d.token;
+    if (!keepRole) role = $("role").value;
+    localStorage.setItem("token", token);
+    localStorage.setItem("role", role);
+    localStorage.setItem("email", $("email").value);
+    start();
+  }catch(e){ show(e.message,"err"); }
+}
+function logout(){
+  localStorage.clear(); token = null; clearInterval(tick);
+  $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("who").textContent = "";
+}
+function start(){
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("who").textContent = (localStorage.getItem("email") || "") + " (" + role + ")";
+  $("createBox").classList.toggle("hidden", role !== "organiser");
+  loadAll();
+  clearInterval(tick); tick = setInterval(updateTimers, 1000);
+}
+
+async function makeEvent(){
+  try{
+    var n = $("evName").value, c = parseInt($("evCap").value, 10);
+    await api("POST","/api/events",{name:n, title:n, capacity:c});
+    show("Event created.","ok"); $("evName").value = ""; $("evCap").value = "";
+    loadAll();
+  }catch(e){ show(e.message,"err"); }
+}
+
+async function loadAll(){
+  try{
+    var ev = await api("GET","/api/events");
+    var list = Array.isArray(ev) ? ev : (ev.events || []);
+    $("events").innerHTML = list.length ? list.map(function(e){
+      var left = e.available != null ? e.available : (e.available_seats != null ? e.available_seats : (e.seats_available != null ? e.seats_available : "?"));
+      return '<div class="box"><div class="row"><div><strong>' + esc(e.name || e.title) + '</strong><div class="mute">Seats left: ' + esc(left) + ' of ' + esc(e.capacity) + '</div></div>' +
+        '<div><input type="number" min="1" value="1" id="q' + e.id + '" style="width:70px"><button onclick="hold(' + e.id + ')">Hold seats</button></div></div></div>';
+    }).join("") : '<div class="mute">No events yet.</div>';
+  }catch(e){ show(e.message,"err"); }
+  try{
+    var my = await api("GET","/api/my");
+    var holds = my.holds || [], books = my.bookings || [];
+    $("holds").innerHTML = holds.length ? holds.map(function(h){
+      var exp = h.expires_at || h.expiresAt;
+      return '<div class="box"><div class="row"><div>Hold #' + esc(h.id) + ' (event ' + esc(h.event_id) + ')<div class="mute">Time left: <span class="timer" data-exp="' + esc(exp) + '"></span></div></div>' +
+        '<div><button onclick="confirmHold(' + h.id + ')">Confirm</button><button class="alt" onclick="releaseHold(' + h.id + ')">Release</button></div></div></div>';
+    }).join("") : '<div class="mute">No active holds.</div>';
+    $("bookings").innerHTML = books.length ? books.map(function(b){
+      return '<div class="box"><div class="row"><div>Booking #' + esc(b.id) + ' (event ' + esc(b.event_id) + ')<div class="mute">Status: ' + esc(b.status || "confirmed") + '</div></div>' +
+        '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button></div></div>';
+    }).join("") : '<div class="mute">No bookings yet.</div>';
+    updateTimers();
+  }catch(e){ show(e.message,"err"); }
+}
+
+function updateTimers(){
+  var any = false;
+  document.querySelectorAll(".timer").forEach(function(s){
+    var left = Math.floor((new Date(s.dataset.exp).getTime() - Date.now()) / 1000);
+    if (isNaN(left)) { s.textContent = "?"; return; }
+    if (left <= 0) { s.textContent = "expired"; any = true; }
+    else s.textContent = Math.floor(left/60) + ":" + String(left % 60).padStart(2,"0");
+  });
+  if (any && !updateTimers.busy) { updateTimers.busy = true; setTimeout(function(){ updateTimers.busy = false; loadAll(); }, 1500); }
+}
+
+async function hold(id){
+  try{
+    var q = parseInt($("q" + id).value, 10) || 1;
+    await api("POST","/api/events/" + id + "/hold",{seats:q, quantity:q});
+    show("Seats held for 2 minutes. Confirm before the time runs out.","ok"); loadAll();
+  }catch(e){ show(e.message,"err"); }
+}
+async function confirmHold(id){
+  try{
+    var key = "key-" + id + "-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    await api("POST","/api/holds/" + id + "/confirm",null,{"Idempotency-Key":key});
+    show("Booking confirmed.","ok"); loadAll();
+  }catch(e){ show(e.message,"err"); }
+}
+async function releaseHold(id){
+  try{ await api("POST","/api/holds/" + id + "/cancel"); show("Hold released.","ok"); loadAll(); }
+  catch(e){ show(e.message,"err"); }
+}
+async function cancelBooking(id){
+  try{ await api("POST","/api/bookings/" + id + "/cancel"); show("Booking cancelled. Seats returned.","ok"); loadAll(); }
+  catch(e){ show(e.message,"err"); }
+}
+
+if (token) start();
+</script>
+</body>
+</html>
