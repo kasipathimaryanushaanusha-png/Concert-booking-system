@@ -1,0 +1,47 @@
+const express = require('express');
+const pool = require('./db');
+const { requireAuth } = require('./auth');
+
+const router = express.Router();
+
+router.post('/', requireAuth, async (req, res) => {
+  if (req.user.role !== 'organiser') {
+    return res.status(403).json({ error: 'Only organisers can create events' });
+  }
+  const { name } = req.body;
+  const capacity = parseInt(req.body.capacity, 10);
+  if (!name || !Number.isInteger(capacity) || capacity <= 0) {
+    return res.status(400).json({ error: 'Name and a positive capacity are required' });
+  }
+  try {
+    const r = await pool.query(
+      'INSERT INTO events (name, capacity, created_by) VALUES ($1,$2,$3) RETURNING *',
+      [name, capacity, req.user.id]
+    );
+    res.status(201).json(r.rows[0]);
+  } catch (e) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.get('/', requireAuth, async (req, res) => {
+  try {
+    const r = await pool.query(`
+      SELECT e.id, e.name, e.capacity,
+        (e.capacity
+          - COALESCE((SELECT SUM(b.seats) FROM bookings b
+                      WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)
+          - COALESCE((SELECT SUM(h.seats) FROM holds h
+                      WHERE h.event_id = e.id AND h.status = 'active'
+                        AND h.expires_at > now()), 0)
+        )::int AS available
+      FROM events e
+      ORDER BY e.id
+    `);
+    res.json(r.rows);
+  } catch (e) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+module.exports = router;
