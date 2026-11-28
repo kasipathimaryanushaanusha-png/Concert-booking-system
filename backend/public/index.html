@@ -161,7 +161,7 @@ async function loadAll(){
     }).join("") : '<div class="mute">No active holds.</div>';
     $("bookings").innerHTML = books.length ? books.map(function(b){
       return '<div class="box"><div class="row"><div>Booking #' + esc(b.id) + ' (event ' + esc(b.event_id) + ')<div class="mute">Status: ' + esc(b.status || "confirmed") + '</div></div>' +
-        '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button></div></div>';
+        (b.status === "cancelled" ? "" : '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button>') + '</div></div>';
     }).join("") : '<div class="mute">No bookings yet.</div>';
     updateTimers();
   }catch(e){ show(e.message,"err"); }
