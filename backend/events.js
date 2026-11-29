@@ -15,11 +15,12 @@ router.post('/', requireAuth, async (req, res) => {
   }
   try {
     const r = await pool.query(
-      'INSERT INTO events (name, capacity, created_by) VALUES ($1,$2,$3) RETURNING *',
-      [name, capacity, req.user.id]
+'INSERT INTO events (name, capacity, created_by, category, venue, event_date, price) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
+      [name, capacity, req.user.id, req.body.category || 'Concert', req.body.venue || 'TBA', req.body.event_date || null, parseInt(req.body.price) || 0]
     );
     res.status(201).json(r.rows[0]);
   } catch (e) {
+    console.log(e);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -27,7 +28,8 @@ router.post('/', requireAuth, async (req, res) => {
 router.get('/', requireAuth, async (req, res) => {
   try {
     const r = await pool.query(`
-      SELECT e.id, e.name, e.capacity,
+      SELECT e.id, e.name, e.capacity,  
+      e.category, e.venue, e.event_date, e.price,
         (e.capacity
           - COALESCE((SELECT SUM(b.seats) FROM bookings b
                       WHERE b.event_id = e.id AND b.status = 'confirmed'), 0)

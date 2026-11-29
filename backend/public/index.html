@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SeatLock</title>
 <style>
-:root{--bg:#0f0a24;--panel:#1d1646;--panel2:#271d5c;--line:#3d3380;--ink:#f5f2ff;--mute:#b3abe0;--pink:#ff3d9a;--violet:#7b4dff;--teal:#27d49a;--amber:#ffb020;--bad:#ff6b6b;--paper:#f4f0ff;--dark:#1b1535}
+:root{--bg:#1a0b2e;--panel:#1d1646;--panel2:#271d5c;--line:#3d3380;--ink:#f5f2ff;--mute:#b3abe0;--pink:#ff3d9a;--violet:#7b4dff;--teal:#27d49a;--amber:#ffb020;--bad:#ff6b6b;--paper:#f4f0ff;--dark:#1b1535}
+.show-types{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0} .show-types span{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:.9rem}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);line-height:1.5;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#4a2bb8 0%,transparent 60%),radial-gradient(700px 420px at 0% 0%,#6b1b6e 0%,transparent 55%),var(--bg)}
 h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0}
@@ -89,9 +90,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <section id="authView">
   <div class="hero">
-    <h2>Book your favourite concert</h2>
+    <h2>Book tickets for your favourite shows</h2>
     <p>Pick your seats, pay, and they are yours. We hold your seats for 2 minutes while you pay, so nobody else can take them.</p>
   </div>
+  <div class="shows"><div class="show-card"><h3>Live Concert Night</h3><p>Concert · Main Hall · ₹999</p></div><div class="show-card"><h3>Romeo and Juliet</h3><p>Theatre · Little Theatre · ₹499</p></div><div class="show-card"><h3>Stand-up Comedy Night</h3><p>Comedy · City Club · ₹349</p></div><div class="show-card"><h3>Cricket Final Match</h3><p>Sports · Stadium Gate 2 · ₹799</p></div></div>
+  <div class="show-types"><span>Concert</span><span>Theatre</span><span>Comedy</span><span>Sports</span></div>
   <div class="panel">
     <h2 style="margin-top:0">Log in or sign up</h2>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
