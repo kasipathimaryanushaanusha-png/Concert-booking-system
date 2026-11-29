@@ -5,39 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SeatLock</title>
 <style>
-:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b2e;--mute:#6b6880;--line:#dcd8e6;--accent:#4b2bd6;--ok:#0f7b4f;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#15131f;--card:#201d2e;--ink:#f1eefb;--mute:#a29db8;--line:#363248;--accent:#9d86ff;--ok:#4fd19a;--bad:#ff8a80}}
+:root{--bg:#120f24;--bg2:#1c1740;--panel:#221c4a;--line:#3a3270;--ink:#f3f0ff;--mute:#aaa3d6;--paper:#f4f1ff;--pink:#1b1535;--coral:#e8336f;--amber:#ffb020;--teal:#19c3a6;--bad:#ff6b6b}
 *{box-sizing:border-box}
-body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.5}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:2px solid var(--ink);flex-wrap:wrap;gap:8px}
-h1{margin:0;font-size:1.5rem;letter-spacing:.5px}
-main{max-width:760px;margin:0 auto;padding:16px}
-h2{font-size:1.15rem;margin:22px 0 8px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
-input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);margin:3px 3px 3px 0;max-width:100%}
-button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer}
-button.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.5;background:radial-gradient(900px 500px at 80% -10%,#3b2a8f 0%,transparent 60%),radial-gradient(700px 400px at 0% 0%,#5a1b57 0%,transparent 55%),var(--bg);min-height:100vh}
+h1,h2,.brand,.tname{font-family:"Palatino Linotype",Palatino,Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:860px;margin:0 auto;padding:18px 18px 6px}
+.brand{font-size:1.7rem;font-weight:700;letter-spacing:.3px;margin:0}
+.brand span{color:var(--coral)}
+#who{font-size:.9rem;color:var(--mute)}
+main{max-width:860px;margin:0 auto;padding:10px 18px 60px}
+h2{font-size:1.35rem;margin:30px 0 10px}
+.hero{padding:26px 0 8px}
+.hero h2{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:0 0 10px}
+.hero p{margin:0;color:var(--mute);max-width:46ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
 .mute{color:var(--mute);font-size:.9rem}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#msg{position:sticky;top:0;padding:10px 14px;display:none;font-family:system-ui,sans-serif;font-size:.95rem;z-index:5}
-#msg.ok{display:block;background:var(--ok);color:#fff}
-#msg.err{display:block;background:var(--bad);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#15112e;color:var(--ink);margin:4px 6px 4px 0;max-width:100%}
+input::placeholder{color:#8a83bd}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid var(--coral);background:var(--coral);color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{filter:brightness(1.1)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#msg{position:sticky;top:0;padding:12px 16px;display:none;font-size:.95rem;z-index:5;text-align:center;font-weight:600}
+#msg.ok{display:block;background:var(--teal);color:#06231d}
+#msg.err{display:block;background:var(--bad);color:#2b0505}
 .hidden{display:none}
-.timer{font-variant-numeric:tabular-nums;font-weight:bold}
+.ticket{position:relative;display:grid;grid-template-columns:1fr 190px;margin-bottom:14px;background:var(--paper);color:var(--pink);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ticket::before,.ticket::after{content:"";position:absolute;right:181px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.ticket::before{top:-9px}
+.ticket::after{bottom:-9px}
+.tmain{padding:18px 20px}
+.tname{font-size:1.35rem;font-weight:700;margin:0 0 2px}
+.tleft{font-size:.95rem;color:#5b5486}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.dots i{width:14px;height:14px;border-radius:4px 4px 7px 7px;background:var(--teal)}
+.dots i.x{background:#cfc9ee}
+.tstub{padding:18px 16px;border-left:2px dashed #b9b1e3;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.tstub label{font-size:.8rem;color:#5b5486}
+.tstub input{width:100%;margin:0;background:#fff;color:var(--pink);border-color:#cfc9ee}
+.tstub button{width:100%;margin:0}
+.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item.book{border-left-color:var(--teal)}
+.item.cancelled{border-left-color:#6b6491;opacity:.75}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:#15112e;color:var(--teal)}
+.pill.cancelled{color:#aaa3d6}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.1rem;color:var(--amber)}
+.timer.low{color:var(--bad)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+@media (max-width:620px){
+  .ticket{grid-template-columns:1fr}
+  .ticket::before,.ticket::after{display:none}
+  .tstub{border-left:0;border-top:2px dashed #b9b1e3;flex-direction:row;align-items:flex-end}
+  .tstub input{width:80px}
+}
 </style>
 </head>
 <body>
 <div id="msg" role="status"></div>
 <header>
-  <h1>SeatLock</h1>
-  <div id="who" class="mute"></div>
+  <h1 class="brand">Seat<span>Lock</span></h1>
+  <div id="who"></div>
 </header>
 <main>
 
 <section id="authView">
-  <h2>Log in or sign up</h2>
-  <div class="box">
+  <div class="hero">
+    <h2>Pick your seats. We hold them for 2 minutes.</h2>
+    <p>Choose a concert, hold your seats, then confirm before the timer ends. No double bookings.</p>
+  </div>
+  <div class="panel">
+    <h2 style="margin-top:0">Log in or sign up</h2>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password" autocomplete="current-password">
     <select id="role">
@@ -57,7 +95,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
   <div id="createBox" class="hidden">
     <h2>Create an event</h2>
-    <div class="box">
+    <div class="panel" style="margin-top:0">
       <input id="evName" placeholder="Event name">
       <input id="evCap" type="number" min="1" placeholder="Capacity">
       <button onclick="makeEvent()">Create event</button>
@@ -65,7 +103,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
 
   <h2>Events</h2>
-  <div class="row"><span class="mute">Seats left update when you refresh.</span><button class="alt" onclick="loadAll()">Refresh</button></div>
+  <div class="row" style="margin-bottom:12px"><span class="mute">Seats left update when you refresh.</span><button class="alt" onclick="loadAll()">Refresh</button></div>
   <div id="events"></div>
 
   <h2>My holds</h2>
@@ -141,28 +179,40 @@ async function makeEvent(){
   }catch(e){ show(e.message,"err"); }
 }
 
+function seatDots(cap, left){
+  var c = parseInt(cap, 10), l = parseInt(left, 10);
+  if (isNaN(c) || isNaN(l) || c < 1) return "";
+  var n = Math.min(c, 24);
+  var free = Math.round(l / c * n), out = "";
+  for (var i = 0; i < n; i++) out += '<i class="' + (i < free ? "" : "x") + '"></i>';
+  return '<div class="dots" aria-hidden="true">' + out + '</div>';
+}
+
 async function loadAll(){
   try{
     var ev = await api("GET","/api/events");
     var list = Array.isArray(ev) ? ev : (ev.events || []);
     $("events").innerHTML = list.length ? list.map(function(e){
       var left = e.available != null ? e.available : (e.available_seats != null ? e.available_seats : (e.seats_available != null ? e.seats_available : "?"));
-      return '<div class="box"><div class="row"><div><strong>' + esc(e.name || e.title) + '</strong><div class="mute">Seats left: ' + esc(left) + ' of ' + esc(e.capacity) + '</div></div>' +
-        '<div><input type="number" min="1" value="1" id="q' + e.id + '" style="width:70px"><button onclick="hold(' + e.id + ')">Hold seats</button></div></div></div>';
-    }).join("") : '<div class="mute">No events yet.</div>';
+      return '<div class="ticket"><div class="tmain"><div class="tname">' + esc(e.name || e.title) + '</div>' +
+        '<div class="tleft">Seats left: ' + esc(left) + ' of ' + esc(e.capacity) + '</div>' + seatDots(e.capacity, left) + '</div>' +
+        '<div class="tstub"><div><label for="q' + e.id + '">Seats</label><input type="number" min="1" value="1" id="q' + e.id + '"></div>' +
+        '<button onclick="hold(' + e.id + ')">Hold seats</button></div></div>';
+    }).join("") : '<div class="empty">No events yet. An organiser can create the first one.</div>';
   }catch(e){ show(e.message,"err"); }
   try{
     var my = await api("GET","/api/my");
     var holds = my.holds || [], books = my.bookings || [];
     $("holds").innerHTML = holds.length ? holds.map(function(h){
       var exp = h.expires_at || h.expiresAt;
-      return '<div class="box"><div class="row"><div>Hold #' + esc(h.id) + ' (event ' + esc(h.event_id) + ')<div class="mute">Time left: <span class="timer" data-exp="' + esc(exp) + '"></span></div></div>' +
+      return '<div class="item"><div class="row"><div>Hold #' + esc(h.id) + ' (event ' + esc(h.event_id) + ')<div class="mute">Time left: <span class="timer" data-exp="' + esc(exp) + '"></span></div></div>' +
         '<div><button onclick="confirmHold(' + h.id + ')">Confirm</button><button class="alt" onclick="releaseHold(' + h.id + ')">Release</button></div></div></div>';
-    }).join("") : '<div class="mute">No active holds.</div>';
+    }).join("") : '<div class="empty">No active holds. Hold seats above to start a 2-minute timer.</div>';
     $("bookings").innerHTML = books.length ? books.map(function(b){
-      return '<div class="box"><div class="row"><div>Booking #' + esc(b.id) + ' (event ' + esc(b.event_id) + ')<div class="mute">Status: ' + esc(b.status || "confirmed") + '</div></div>' +
-        (b.status === "cancelled" ? "" : '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button>') + '</div></div>';
-    }).join("") : '<div class="mute">No bookings yet.</div>';
+      var st = b.status || "confirmed";
+      return '<div class="item book ' + (st === "cancelled" ? "cancelled" : "") + '"><div class="row"><div>Booking #' + esc(b.id) + ' (event ' + esc(b.event_id) + ')<div><span class="pill ' + (st === "cancelled" ? "cancelled" : "") + '">' + esc(st) + '</span></div></div>' +
+        (st === "cancelled" ? "" : '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button>') + '</div></div>';
+    }).join("") : '<div class="empty">No bookings yet. Confirm a hold to see it here.</div>';
     updateTimers();
   }catch(e){ show(e.message,"err"); }
 }
@@ -172,6 +222,7 @@ function updateTimers(){
   document.querySelectorAll(".timer").forEach(function(s){
     var left = Math.floor((new Date(s.dataset.exp).getTime() - Date.now()) / 1000);
     if (isNaN(left)) { s.textContent = "?"; return; }
+    s.classList.toggle("low", left <= 30);
     if (left <= 0) { s.textContent = "expired"; any = true; }
     else s.textContent = Math.floor(left/60) + ":" + String(left % 60).padStart(2,"0");
   });
