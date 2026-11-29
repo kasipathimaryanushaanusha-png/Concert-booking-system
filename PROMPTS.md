@@ -33,4 +33,4 @@ Where the AI (Claude) was wrong, and what I did about it.
 - **What the AI did:** It gave me index.html as a downloadable file card.
 - **What went wrong:** I was chatting on my phone and writing code on my laptop, so I could not copy the file into VS Code. I asked again, and it had to paste the full code in the chat.
 - **What I did:** I copied the code from the chat and pasted it into index.html, then checked that it ended with the closing html tag.
-- **Lesson:** I tell the AI which device I am using before it chooses how to give me code.s
+- **Lesson:** I tell the AI which device I am using before it chooses how to give me code.
