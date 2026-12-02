@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeatLock</title>
+<style>
+:root{--bg:#1a0b2e;--panel:#1d1646;--panel2:#271d5c;--line:#3d3380;--ink:#f5f2ff;--mute:#b3abe0;--pink:#ff3d9a;--violet:#7b4dff;--teal:#27d49a;--amber:#ffb020;--bad:#ff6b6b;--paper:#f4f0ff;--dark:#1b1535}
+.show-types{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0} .show-types span{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:.9rem}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);line-height:1.5;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#4a2bb8 0%,transparent 60%),radial-gradient(700px 420px at 0% 0%,#6b1b6e 0%,transparent 55%),var(--bg)}
+h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0}
+.hidden{display:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:920px;margin:0 auto;padding:16px 18px 4px}
+.brand{font-size:1.7rem;font-weight:700}
+.brand span{color:var(--pink)}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav button{margin:0}
+#who{font-size:.85rem;color:var(--mute)}
+main{max-width:920px;margin:0 auto;padding:8px 18px 60px}
+h2{font-size:1.4rem;margin:26px 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.mute{color:var(--mute);font-size:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#140f33;color:var(--ink);margin:4px 6px 4px 0;max-width:100%}
+input::placeholder{color:#8f87c4}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#msg{position:sticky;top:0;padding:12px 16px;display:none;z-index:9;text-align:center;font-weight:700}
+#msg.ok{display:block;background:var(--teal);color:#05241a}
+#msg.err{display:block;background:var(--bad);color:#2b0505}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 24px;margin-top:12px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(255,61,154,.35),rgba(123,77,255,.35)),repeating-linear-gradient(100deg,#1d1646 0 14px,#231a55 14px 28px)}
+.hero h2{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:0 0 8px;font-style:italic}
+.hero p{margin:0;color:#e3dcff;max-width:44ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--paper);color:var(--dark);border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.cbanner{height:92px;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:flex-end;padding:10px 14px;font-size:1.8rem}
+.cbody{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cname{font-family:Georgia,serif;font-weight:700;font-size:1.15rem}
+.cleft{font-size:.9rem;color:#5b5486}
+.bar{height:8px;border-radius:99px;background:#d6cfef;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.card button{width:100%;margin:6px 0 0}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.stage{margin:16px auto 12px;max-width:520px;text-align:center;padding:10px;font-weight:700;letter-spacing:2px;border-radius:40px 40px 6px 6px;background:linear-gradient(180deg,var(--violet),#3a2a90)}
+.grid{display:flex;flex-direction:column;gap:6px;align-items:center;overflow-x:auto;padding:6px 0}
+.srow{display:flex;gap:6px;align-items:center}
+.rl{width:18px;color:var(--mute);font-size:.8rem}
+.seat{width:28px;height:26px;margin:0;padding:0;border-radius:7px 7px 10px 10px;border:0;background:var(--teal);color:#06261b;font-size:.62rem;font-weight:700}
+.seat.sel{background:var(--violet);color:#fff;box-shadow:0 0 0 2px #fff}
+.seat.bk{background:#4a4375;color:#8e86bd;cursor:not-allowed}
+.legend{display:flex;gap:16px;justify-content:center;font-size:.85rem;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.sumbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.big{font-size:1.5rem;font-weight:800}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--amber)}
+.timer.low{color:var(--bad)}
+.pay{display:flex;gap:10px;align-items:center;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#140f33}
+.pay.on{border-color:var(--pink);background:#2a1a55}
+.pay input{margin:0}
+.tick{text-align:center;padding:34px 18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,#2b1b6b,#4a1b6e)}
+.tick .ok{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:var(--teal);color:#fff;font-size:3rem;line-height:84px;box-shadow:0 0 30px rgba(39,212,154,.6)}
+.facts{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:18px 0;padding:14px;background:rgba(0,0,0,.25);border-radius:14px}
+.facts div{font-size:.85rem;color:var(--mute)}
+.facts b{display:block;color:var(--ink);font-size:1.15rem}
+.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item.book{border-left-color:var(--teal)}
+.item.cancelled{border-left-color:#6b6491;opacity:.75}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:#140f33;color:var(--teal)}
+.pill.cancelled{color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.tick .ok{animation:pop .5s ease-out}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="msg" role="status"></div>
+<header>
+  <h1 class="brand">Seat<span>Lock</span></h1>
+  <nav id="nav" class="hidden">
+    <span id="who"></span>
+    <button class="alt" onclick="goHome()">Home</button>
+    <button class="alt" onclick="goBookings()">My bookings</button>
+    <button class="alt" onclick="logout()">Log out</button>
+  </nav>
+</header>
+<main>
+
+<section id="authView">
+  <div class="hero">
+    <h2>Book tickets for your favourite shows</h2>
+    <p>Pick your seats, pay, and they are yours. We hold your seats for 2 minutes while you pay, so nobody else can take them.</p>
+  </div>
+  <div class="shows"><div class="show-card"><h3>Live Concert Night</h3><p>Concert · Main Hall · ₹999</p></div><div class="show-card"><h3>Romeo and Juliet</h3><p>Theatre · Little Theatre · ₹499</p></div><div class="show-card"><h3>Stand-up Comedy Night</h3><p>Comedy · City Club · ₹349</p></div><div class="show-card"><h3>Cricket Final Match</h3><p>Sports · Stadium Gate 2 · ₹799</p></div></div>
+  <div class="show-types"><span>Concert</span><span>Theatre</span><span>Comedy</span><span>Sports</span></div>
+  <div class="panel">
+    <h2 style="margin-top:0">Log in or sign up</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <select id="role">
+      <option value="user">User (book seats)</option>
+      <option value="organiser">Organiser (create events)</option>
+    </select>
+    <div>
+      <button onclick="login()">Log in</button>
+      <button class="alt" onclick="signup()">Sign up</button>
+    </div>
+    <div class="mute">The role is used only when you sign up.</div>
+  </div>
+</section>
+
+<section id="homeView" class="hidden">
+  <div class="hero">
+    <h2>Upcoming concerts</h2>
+    <p>Choose a concert, then pick your seats.</p>
+  </div>
+  <div id="createBox" class="hidden">
+    <h2>Create an event</h2>
+    <div class="panel" style="margin-top:0">
+      <input id="evName" placeholder="Event name">
+      <input id="evCap" type="number" min="1" placeholder="Capacity">
+      <button onclick="makeEvent()">Create event</button>
+    </div>
+  </div>
+  <div class="row"><h2>Events</h2><button class="alt" onclick="loadEvents()">Refresh</button></div>
+  <div id="events" class="cards"></div>
+</section>
+
+<section id="seatView" class="hidden">
+  <div class="row"><button class="alt" onclick="goHome()">Back</button><span class="timer" style="visibility:hidden">0:00</span></div>
+  <h2 id="seatTitle" style="margin-top:6px"></h2>
+  <div class="mute" id="seatInfo"></div>
+  <div class="panel">
+    <div class="stage">STAGE</div>
+    <div class="grid" id="seatGrid"></div>
+    <div class="legend"><span><b style="background:var(--teal)"></b>Available</span><span><b style="background:var(--violet)"></b>Selected</span><span><b style="background:#4a4375"></b>Booked</span></div>
+    <div class="sumbar">
+      <div><div class="mute">Selected seats</div><div id="selList" class="big">None</div></div>
+      <div><div class="mute">Total (demo price)</div><div id="selTotal" class="big">₹0</div></div>
+      <button id="goPay" onclick="proceed()">Proceed to payment</button>
+    </div>
+    <div class="mute" id="seatNote"></div>
+  </div>
+</section>
+
+<section id="payView" class="hidden">
+  <h2>Booking summary</h2>
+  <div class="panel">
+    <h3 id="payTitle"></h3>
+    <div class="mute" id="paySeats"></div>
+    <div class="sumbar"><div><div class="mute">Total amount</div><div class="big" id="payTotal"></div></div>
+      <div><div class="mute">Seats held for</div><div class="big timer" id="payTimer">2:00</div></div></div>
+  </div>
+  <h2>Choose payment method</h2>
+  <div class="panel">
+    <label class="pay on"><input type="radio" name="pm" checked> <span><b>UPI</b><br><span class="mute">Pay with any UPI app</span></span></label>
+    <label class="pay"><input type="radio" name="pm"> <span><b>Credit / Debit card</b><br><span class="mute">Visa, Mastercard, Rupay</span></span></label>
+    <label class="pay"><input type="radio" name="pm"> <span><b>Net banking</b><br><span class="mute">All banks</span></span></label>
+    <div class="mute">This is a demo. No real money is taken.</div>
+    <button id="payBtn" onclick="payNow()" style="width:100%;margin-top:12px">Pay securely</button>
+    <button class="alt" onclick="cancelPay()" style="width:100%;margin:6px 0 0">Release seats</button>
+  </div>
+</section>
+
+<section id="doneView" class="hidden">
+  <div class="tick">
+    <div class="ok" aria-hidden="true">✓</div>
+    <h2 style="margin:0">Booking confirmed!</h2>
+    <p>Your concert tickets are booked. Enjoy the concert!</p>
+    <div class="facts">
+      <div>Booking ID<b id="dId"></b></div>
+      <div>Seats<b id="dSeats"></b></div>
+      <div>Total paid (demo)<b id="dTotal"></b></div>
+    </div>
+    <button onclick="goHome()">Back to home</button>
+    <button class="alt" onclick="goBookings()">My bookings</button>
+  </div>
+</section>
+
+<section id="bookingsView" class="hidden">
+  <h2>My holds</h2>
+  <div id="holds"></div>
+  <h2>My bookings</h2>
+  <div id="bookings"></div>
+</section>
+
+</main>
+<script>
+var PRICE = 500;
+var token = localStorage.getItem("token");
+var role = localStorage.getItem("role") || "user";
+var events = [], cur = null, tick = null;
+var VIEWS = ["authView","homeView","seatView","payView","doneView","bookingsView"];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+function show(text, kind){
+  var m = $("msg"); m.textContent = text; m.className = kind;
+  setTimeout(function(){ m.className = ""; }, 6000);
+}
+function go(v){
+  VIEWS.forEach(function(id){ $(id).classList.toggle("hidden", id !== v); });
+  $("nav").classList.toggle("hidden", v === "authView");
+  window.scrollTo(0, 0);
+}
+async function api(method, path, body, extra){
+  var headers = {"Content-Type":"application/json"};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (extra) for (var k in extra) headers[k] = extra[k];
+  var res = await fetch(path, {method:method, headers:headers, body: body ? JSON.stringify(body) : undefined});
+  var data = {};
+  try { data = await res.json(); } catch(e) {}
+  if (!res.ok) throw new Error(data.error || data.message || ("Error " + res.status));
+  return data;
+}
+
+async function signup(){
+  try{
+    await api("POST","/api/auth/signup",{email:$("email").value, password:$("password").value, role:$("role").value});
+    role = $("role").value;
+    show("Signed up. Logging you in...","ok");
+    await login(true);
+  }catch(e){ show(e.message,"err"); }
+}
+async function login(keepRole){
+  try{
+    var d = await api("POST","/api/auth/login",{email:$("email").value, password:$("password").value});
+    token = d.token;
+    if (keepRole !== true) role = $("role").value;
+    localStorage.setItem("token", token);
+    localStorage.setItem("role", role);
+    localStorage.setItem("email", $("email").value);
+    start();
+  }catch(e){ show(e.message,"err"); }
+}
+function logout(){
+  localStorage.clear(); token = null; clearInterval(tick); go("authView"); $("who").textContent = "";
+}
+function start(){
+  $("who").textContent = (localStorage.getItem("email") || "") + " (" + role + ")";
+  $("createBox").classList.toggle("hidden", role !== "organiser");
+  clearInterval(tick); tick = setInterval(updateTimers, 1000);
+  goHome();
+}
+function goHome(){ go("homeView"); loadEvents(); }
+function goBookings(){ go("bookingsView"); loadMine(); }
+
+async function makeEvent(){
+  try{
+    var n = $("evName").value, c = parseInt($("evCap").value, 10);
+    await api("POST","/api/events",{name:n, title:n, capacity:c});
+    show("Event created.","ok"); $("evName").value = ""; $("evCap").value = "";
+    loadEvents();
+  }catch(e){ show(e.message,"err"); }
+}
+
+function leftOf(e){
+  var l = e.available != null ? e.available : (e.available_seats != null ? e.available_seats : e.seats_available);
+  return parseInt(l, 10);
+}
+async function loadEvents(){
+  try{
+    var ev = await api("GET","/api/events");
+    events = Array.isArray(ev) ? ev : (ev.events || []);
+    $("events").innerHTML = events.length ? events.map(function(e){
+      var l = leftOf(e), c = parseInt(e.capacity, 10), pct = (c > 0 && !isNaN(l)) ? Math.round(l / c * 100) : 0;
+      return '<div class="card"><div class="cbanner" aria-hidden="true">🎤</div><div class="cbody">' +
+        '<div class="cname">' + esc(e.name || e.title) + '</div>' +
+        '<div class="cleft">Seats left: ' + esc(isNaN(l) ? "?" : l) + ' of ' + esc(e.capacity) + '</div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="cleft">₹' + PRICE + ' per seat (demo)</div>' +
+        '<button onclick="openSeats(' + e.id + ')"' + (l === 0 ? " disabled" : "") + '>' + (l === 0 ? "Sold out" : "Select seats") + '</button></div></div>';
+    }).join("") : '<div class="empty">No events yet. An organiser can create the first one.</div>';
+  }catch(e){ show(e.message,"err"); }
+}
+
+/* ---- Step 2: seats ---- */
+function openSeats(id){
+  var e = events.filter(function(x){ return x.id === id; })[0];
+  if (!e) return;
+  var l = leftOf(e), c = parseInt(e.capacity, 10);
+  var n = Math.min(c, 60);
+  var booked = Math.max(0, Math.min(n - 1, Math.round((c - l) / c * n)));
+  if (l === 0) booked = n;
+  var order = [];
+  for (var i = 0; i < n; i++) order.push(i);
+  order.sort(function(a, b){ return ((a * 37) % 101) - ((b * 37) % 101) || a - b; });
+  var bk = {}; order.slice(0, booked).forEach(function(i){ bk[i] = true; });
+  cur = {ev:e, left:l, n:n, bk:bk, picked:[], max:Math.max(1, Math.min(l, 10))};
+  $("seatTitle").textContent = e.name || e.title;
+  $("seatInfo").textContent = "Seats left: " + l + " of " + c + ". You can pick up to " + cur.max + " seats.";
+  $("seatNote").textContent = c > 60 ? "Showing 60 of " + c + " seats. Seat names are for display; the server counts how many seats you pick." : "Seat names are for display; the server counts how many seats you pick.";
+  drawSeats(); go("seatView");
+}
+function seatName(i){ return String.fromCharCode(65 + Math.floor(i / 10)) + (i % 10 + 1); }
+function drawSeats(){
+  var out = "";
+  for (var i = 0; i < cur.n; i++){
+    if (i % 10 === 0) out += (i ? "</div>" : "") + '<div class="srow"><span class="rl">' + String.fromCharCode(65 + i / 10) + '</span>';
+    var cls = cur.bk[i] ? "seat bk" : (cur.picked.indexOf(i) > -1 ? "seat sel" : "seat");
+    out += '<button class="' + cls + '" ' + (cur.bk[i] ? "disabled" : "") + ' onclick="pick(' + i + ')" aria-label="Seat ' + seatName(i) + '">' + seatName(i) + '</button>';
+  }
+  $("seatGrid").innerHTML = out + "</div>";
+  var names = cur.picked.slice().sort(function(a,b){return a-b;}).map(seatName);
+  $("selList").textContent = names.length ? names.join(", ") : "None";
+  $("selTotal").textContent = "₹" + (names.length * PRICE);
+  $("goPay").disabled = names.length === 0;
+}
+function pick(i){
+  var k = cur.picked.indexOf(i);
+  if (k > -1) cur.picked.splice(k, 1);
+  else if (cur.picked.length >= cur.max) { show("You can pick up to " + cur.max + " seats.","err"); return; }
+  else cur.picked.push(i);
+  drawSeats();
+}
+async function proceed(){
+  var q = cur.picked.length; if (!q) return;
+  try{
+    $("goPay").disabled = true;
+    await api("POST","/api/events/" + cur.ev.id + "/hold",{seats:q, quantity:q});
+    var my = await api("GET","/api/my");
+    var hs = (my.holds || []).filter(function(h){ return h.event_id === cur.ev.id; });
+    hs.sort(function(a,b){ return b.id - a.id; });
+    if (!hs.length) throw new Error("Could not find your hold. Please try again.");
+    var names = cur.picked.slice().sort(function(a,b){return a-b;}).map(seatName).join(", ");
+    localStorage.setItem("seats_" + hs[0].id, names);
+    openPay(hs[0], cur.ev.name || cur.ev.title, q, names);
+  }catch(e){ show(e.message,"err"); drawSeats(); }
+}
+
+/* ---- Step 3: payment ---- */
+function openPay(h, title, q, names){
+  cur = {hold:h, title:title, q:q, names:names, exp:h.expires_at || h.expiresAt};
+  $("payTitle").textContent = title;
+  $("paySeats").textContent = "Seats: " + names + " (" + q + ")";
+  $("payTotal").textContent = "₹" + (q * PRICE);
+  $("payBtn").textContent = "Pay ₹" + (q * PRICE) + " securely";
+  $("payBtn").disabled = false;
+  document.querySelectorAll(".pay").forEach(function(l){
+    l.onclick = function(){ document.querySelectorAll(".pay").forEach(function(x){ x.classList.remove("on"); }); l.classList.add("on"); };
+  });
+  go("payView"); updateTimers();
+}
+async function payNow(){
+  try{
+    $("payBtn").disabled = true;
+    var id = cur.hold.id;
+    var key = "key-" + id + "-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    var d = await api("POST","/api/holds/" + id + "/confirm",null,{"Idempotency-Key":key});
+    var bid = d.id || d.booking_id || (d.booking && d.booking.id);
+    if (!bid){
+      var my = await api("GET","/api/my"), bs = (my.bookings || []).slice().sort(function(a,b){ return b.id - a.id; });
+      bid = bs.length ? bs[0].id : "";
+    }
+    $("dId").textContent = "#" + bid;
+    $("dSeats").textContent = cur.names;
+    $("dTotal").textContent = "₹" + (cur.q * PRICE);
+    go("doneView");
+  }catch(e){ show(e.message,"err"); $("payBtn").disabled = false; }
+}
+async function cancelPay(){
+  try{ await api("POST","/api/holds/" + cur.hold.id + "/cancel"); show("Seats released.","ok"); goHome(); }
+  catch(e){ show(e.message,"err"); }
+}
+
+/* ---- My bookings ---- */
+async function loadMine(){
+  try{
+    var my = await api("GET","/api/my");
+    var holds = my.holds || [], books = my.bookings || [];
+    $("holds").innerHTML = holds.length ? holds.map(function(h){
+      var exp = h.expires_at || h.expiresAt;
+      return '<div class="item"><div class="row"><div>Hold #' + esc(h.id) + ' (event ' + esc(h.event_id) + ')<div class="mute">Time left: <span class="timer" data-exp="' + esc(exp) + '"></span></div></div>' +
+        '<div><button onclick="payHold(' + h.id + ')">Pay now</button><button class="alt" onclick="releaseHold(' + h.id + ')">Release</button></div></div></div>';
+    }).join("") : '<div class="empty">No active holds. Select seats on the home page to start a 2-minute timer.</div>';
+    $("bookings").innerHTML = books.length ? books.map(function(b){
+      var st = b.status || "confirmed";
+      return '<div class="item book ' + (st === "cancelled" ? "cancelled" : "") + '"><div class="row"><div>Booking #' + esc(b.id) + ' (event ' + esc(b.event_id) + ')<div><span class="pill ' + (st === "cancelled" ? "cancelled" : "") + '">' + esc(st) + '</span></div></div>' +
+        (st === "cancelled" ? "" : '<button class="alt" onclick="cancelBooking(' + b.id + ')">Cancel booking</button>') + '</div></div>';
+    }).join("") : '<div class="empty">No bookings yet. Pay for a hold to see it here.</div>';
+    updateTimers();
+  }catch(e){ show(e.message,"err"); }
+}
+async function payHold(id){
+  try{
+    var my = await api("GET","/api/my");
+    var h = (my.holds || []).filter(function(x){ return x.id === id; })[0];
+    if (!h) throw new Error("This hold has expired.");
+    var q = h.seats || h.quantity || 1;
+    var ev = events.filter(function(x){ return x.id === h.event_id; })[0];
+    openPay(h, ev ? (ev.name || ev.title) : "Event " + h.event_id, q, localStorage.getItem("seats_" + id) || (q + " seat(s)"));
+  }catch(e){ show(e.message,"err"); loadMine(); }
+}
+async function releaseHold(id){
+  try{ await api("POST","/api/holds/" + id + "/cancel"); show("Hold released.","ok"); loadMine(); }
+  catch(e){ show(e.message,"err"); }
+}
+async function cancelBooking(id){
+  try{ await api("POST","/api/bookings/" + id + "/cancel"); show("Booking cancelled. Seats returned.","ok"); loadMine(); }
+  catch(e){ show(e.message,"err"); }
+}
+
+/* ---- timers ---- */
+function fmt(left){ return Math.floor(left/60) + ":" + String(left % 60).padStart(2,"0"); }
+function updateTimers(){
+  document.querySelectorAll("#holds .timer").forEach(function(s){
+    var left = Math.floor((new Date(s.dataset.exp).getTime() - Date.now()) / 1000);
+    if (isNaN(left)) { s.textContent = "?"; return; }
+    s.classList.toggle("low", left <= 30);
+    s.textContent = left <= 0 ? "expired" : fmt(left);
+    if (left <= 0 && !updateTimers.busy){ updateTimers.busy = true; setTimeout(function(){ updateTimers.busy = false; loadMine(); }, 1500); }
+  });
+  if (!$("payView").classList.contains("hidden") && cur && cur.exp){
+    var l = Math.floor((new Date(cur.exp).getTime() - Date.now()) / 1000);
+    var t = $("payTimer");
+    if (isNaN(l)) { t.textContent = "?"; return; }
+    t.classList.toggle("low", l <= 30);
+    if (l <= 0){ t.textContent = "expired"; $("payBtn").disabled = true; }
+    else t.textContent = fmt(l);
+  }
+}
+
+if (token) start();
+</script>
+</body>
+</html>
