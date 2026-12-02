@@ -45,5 +45,31 @@ router.get('/', requireAuth, async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
-
+router.delete('/:id', requireAuth, async (req, res) => {
+  if (req.user.role !== 'organiser') {
+    return res.status(403).json({ error: 'Only organisers can delete events' });
+  }
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid event id' });
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM bookings WHERE event_id = $1', [id]);
+    await client.query('DELETE FROM holds WHERE event_id = $1', [id]);
+    const r = await client.query('DELETE FROM events WHERE id = $1 RETURNING id', [id]);
+    await client.query('COMMIT');
+    if (r.rowCount === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    res.json({ deleted: id });
+  } catch (e) {
+    await client.query('ROLLBACK');
+    console.log(e);
+    res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
+  }
+});
 module.exports = router;

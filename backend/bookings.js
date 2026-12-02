@@ -117,24 +117,6 @@ router.post('/holds/:id/cancel', requireAuth, async (req, res) => {
     sendError(res, e);
   }
 });
-
-router.post('/bookings/:id/cancel', requireAuth, async (req, res) => {
-  const bookingId = parseInt(req.params.id, 10);
-  if (!Number.isInteger(bookingId)) return res.status(400).json({ error: 'Invalid booking id' });
-  try {
-    const booking = await tx(async (db) => {
-      const b = await db.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [bookingId]);
-      if (b.rowCount === 0) throw fail(404, 'Booking not found');
-      if (b.rows[0].user_id !== req.user.id) throw fail(403, 'Not your booking');
-      const r = await db.query(`UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *`, [bookingId]);
-      return r.rows[0];
-    });
-    res.json(booking);
-  } catch (e) {
-    sendError(res, e);
-  }
-});
-
 router.get('/my', requireAuth, async (req, res) => {
   try {
     const holds = await pool.query(
@@ -157,5 +139,22 @@ router.get('/my', requireAuth, async (req, res) => {
     sendError(res, e);
   }
 });
-
+router.post('/bookings/:id/cancel', requireAuth, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid booking id' });
+  try {
+    const result = await tx(async (db) => {
+      const r = await db.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [id]);
+      if (r.rowCount === 0) throw fail(404, 'Booking not found');
+      const b = r.rows[0];
+      if (b.user_id !== req.user.id) throw fail(403, 'Not your booking');
+      if (b.status === 'cancelled') return b;
+      const u = await db.query(
+        "UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *", [id]);
+      await db.query("UPDATE holds SET status = 'cancelled' WHERE id = $1", [b.hold_id]);
+      return u.rows[0];
+    });
+    res.json(result);
+  } catch (e) { sendError(res, e); }
+});
 module.exports = router;
