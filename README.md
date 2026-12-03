@@ -1,10 +1,8 @@
-# SeatLock
+# Concert Hub
 
 A concert booking backend with a simple web page. Built for the Snovasys Fresher Hiring Challenge, Round 2.
 
-**Live link:** https://seatlock-backend-anst.onrender.com
-
-The free Render plan sleeps when idle, so the first load can take about 30 seconds.
+**Live link:** https://concert-booking-system-hazel.vercel.app
 
 ## What it does
 
@@ -18,7 +16,7 @@ The free Render plan sleeps when idle, so the first load can take about 30 secon
 
 ## Tech
 
-Node.js, Express, PostgreSQL (Neon), hosted on Render. The front end is one plain HTML file in `backend/public`.
+Node.js, PostgreSQL (Neon), hosted on Vercel. The front end is one plain HTML file in `backend/public`.
 
 ## API
 
