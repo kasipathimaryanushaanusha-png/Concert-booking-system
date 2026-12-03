@@ -382,4 +382,7 @@ function seed() {
 }
 
 seed();
+if (require.main === module) {
 server.listen(PORT, () => console.log(`ConcertBook running at http://localhost:${PORT}`));
+}
+module.exports = server;
