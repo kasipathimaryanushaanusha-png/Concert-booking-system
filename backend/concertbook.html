@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConcertBook</title>
+<style>
+  :root {
+    --bg: #0b0716;
+    --panel: #140c24;
+    --line: #2a1a4d;
+    --line2: #3b2766;
+    --accent: #a855f7;
+    --accent2: #db2777;
+    --muted: #b9a6e6;
+    --text: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- login / sign-up ---------- */
+  .auth-wrap {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background:
+      radial-gradient(circle at 20% 25%, var(--accent2), transparent 45%),
+      radial-gradient(circle at 80% 75%, var(--accent), transparent 45%),
+      var(--bg);
+  }
+  .auth-card {
+    width: 100%; max-width: 380px; max-height: 96vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .auth-logo { text-align: center; margin-bottom: 6px; }
+  .auth-logo .ticket { font-size: 38px; }
+  .auth-logo h2 { margin: 6px 0 2px; font-size: 22px; color: var(--accent); }
+  .auth-logo p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .auth-tabs { display: flex; gap: 8px; margin: 20px 0 14px; }
+  .auth-tabs button {
+    flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--line2);
+    background: var(--bg); color: var(--muted); font-size: 15px; cursor: pointer;
+  }
+  .auth-tabs button.active {
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    color: #fff; border-color: transparent; font-weight: bold;
+  }
+
+  .auth-card form label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  .auth-card form input {
+    width: 100%; background: var(--bg); border: 1px solid var(--line2); border-radius: 10px;
+    padding: 11px 12px; color: #fff; font-size: 15px; outline: none;
+  }
+  .auth-card form input:focus { border-color: var(--accent); }
+  .auth-card form button.primary { width: 100%; margin-top: 18px; padding: 13px; font-size: 16px; }
+
+  .role-title { font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  .auth-card form .role-pick { display: flex; gap: 8px; }
+  .auth-card form .role-opt {
+    flex: 1; display: flex; align-items: center; gap: 8px; margin: 0;
+    background: var(--bg); border: 1px solid var(--line2); border-radius: 10px;
+    padding: 11px; cursor: pointer; color: #fff; font-size: 14px;
+  }
+  .auth-card form .role-opt:has(input:checked) { border-color: var(--accent); background: var(--line); }
+  .auth-card form .role-opt input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; padding: 0; }
+
+  .auth-msg { min-height: 18px; margin-top: 12px; font-size: 13px; color: #fca5a5; text-align: center; }
+  .auth-msg.ok { color: #86efac; }
+
+  /* ---------- layout ---------- */
+  .app { display: flex; min-height: 100vh; }
+  aside {
+    width: 210px; flex-shrink: 0;
+    background: linear-gradient(180deg, var(--panel), var(--bg));
+    border-right: 1px solid var(--line);
+    padding: 22px 16px;
+    display: flex; flex-direction: column;
+  }
+  .logo { text-align: center; margin-bottom: 26px; }
+  .logo .ticket { font-size: 34px; }
+  .logo h2 { margin: 4px 0 2px; font-size: 20px; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+  .logo p { margin: 0; font-size: 12px; color: var(--muted); }
+  .role-badge {
+    display: inline-block; margin-top: 8px; font-size: 11px; font-weight: bold;
+    padding: 3px 10px; border-radius: 20px; background: var(--line2); color: #fff; letter-spacing: .5px;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 6px; }
+  .nav button {
+    background: none; border: 0; color: #cfc2ef; text-align: left;
+    padding: 12px 14px; border-radius: 10px; font-size: 15px; cursor: pointer;
+  }
+  .nav button:hover { background: var(--line); }
+  .nav button.active { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #fff; }
+
+  .sidebar-foot {
+    margin-top: auto; text-align: center; font-size: 15px; color: var(--accent);
+    font-style: italic; padding-top: 30px; line-height: 1.6;
+  }
+
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 22px; border-bottom: 1px solid var(--line);
+  }
+  .search {
+    flex: 1; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px;
+    padding: 11px 14px; color: #fff; font-size: 14px; outline: none;
+  }
+  .search::placeholder { color: var(--muted); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: var(--panel); color: #fff; font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center; font-weight: bold;
+  }
+
+  .content { padding: 22px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- buttons ---------- */
+  button.primary {
+    background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #fff; border: 0;
+    border-radius: 12px; padding: 12px 20px; font-size: 15px; font-weight: bold; cursor: pointer;
+    white-space: nowrap;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost {
+    background: var(--panel); color: #fff; border: 1px solid var(--line2);
+    border-radius: 12px; padding: 10px 16px; font-size: 14px; cursor: pointer;
+  }
+  button.ghost:hover { background: var(--line); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    border-radius: 18px; padding: 40px 36px; margin-bottom: 26px;
+    background:
+      radial-gradient(circle at 20% 30%, var(--accent2), transparent 45%),
+      radial-gradient(circle at 75% 40%, var(--accent), transparent 45%),
+      linear-gradient(135deg, var(--panel), var(--bg) 70%);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 34px; font-style: italic; }
+  .hero p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+  .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-stat {
+    background: rgba(0,0,0,.35); border: 1px solid var(--line2); border-radius: 12px;
+    padding: 10px 16px; min-width: 110px;
+  }
+  .hero-stat small { display: block; color: var(--muted); font-size: 12px; }
+  .hero-stat b { font-size: 20px; }
+
+  /* ---------- chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .chip {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line2);
+    border-radius: 20px; padding: 8px 16px; font-size: 14px; cursor: pointer;
+  }
+  .chip.active { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #fff; border-color: transparent; }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .section-head h3 { margin: 0; font-size: 20px; }
+  .section-head a { color: var(--accent); font-size: 14px; cursor: pointer; text-decoration: none; }
+
+  /* ---------- poster layers ---------- */
+  .art, .poster-img, .poster-shade {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  }
+  .poster-img { object-fit: cover; object-position: center; }
+  .poster-shade { background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.6)); }
+
+  /* ---------- concert cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .poster {
+    height: 170px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: bold; text-align: center; padding: 14px; color: #fff;
+  }
+  .poster span { position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  .poster .heart {
+    position: absolute; top: 10px; right: 10px; z-index: 3;
+    width: 34px; height: 34px; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer;
+  }
+.poster .on { color: #f472b6; }
+  .poster .soldout-tag {
+    position: absolute; top: 10px; left: 10px; z-index: 3;
+    background: #b91c1c; color: #fff; font-size: 11px; font-weight: bold;
+    padding: 4px 8px; border-radius: 8px;
+  }
+  .card-body { padding: 14px; position: relative; }
+  .date-badge {
+    position: absolute; top: -26px; left: 14px;
+    background: var(--accent2);
+    border-radius: 10px; width: 52px; text-align: center; padding: 6px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  }
+  .date-badge .m { font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+  .date-badge .d { font-size: 20px; font-weight: bold; line-height: 1; }
+  .card h4 { margin: 14px 0 6px; font-size: 16px; }
+  .card .loc { font-size: 13px; color: var(--muted); }
+  .card .price { margin-top: 10px; font-size: 14px; color: #fff; font-weight: bold; }
+  .card .cap { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .card .cap.out { color: #fca5a5; font-weight: bold; }
+  .bar { height: 6px; background: var(--line2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; grid-column: 1 / -1; }
+
+  /* ---------- seat page ---------- */
+  .seat-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .seat-head h3 { margin: 0; font-size: 18px; }
+  .seat-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .thumb {
+    width: 96px; height: 60px; border-radius: 10px; flex-shrink: 0;
+    position: relative; overflow: hidden;
+  }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 13px; margin: 10px 0; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .hint { text-align: center; font-size: 13px; color: var(--muted); }
+  .zoombar { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .mapbox { overflow: auto; width: 100%; }
+  #seatmap {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 1920 / 1080; min-height: 300px;
+  }
+
+  .bottombar {
+    position: sticky; bottom: 0; z-index: 10;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; margin-top: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  }
+  .stat small { display: block; color: var(--muted); font-size: 12px; }
+  .stat b { font-size: 16px; }
+  .stat.grow { flex: 1 1 150px; min-width: 0; }
+  #picks { font-size: 12px; color: var(--muted); word-break: break-word; }
+  .bottombar .primary { margin-left: auto; }
+
+  /* ---------- panels ---------- */
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; max-width: 620px; margin: 0 auto;
+  }
+  .panel h2 { margin-top: 0; }
+  .sum-thumb {
+    height: 170px; border-radius: 12px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row.total { font-weight: bold; font-size: 17px; border-bottom: 0; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+  /* ---------- payment ---------- */
+  .pay-title { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+  .pay-option {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; margin-bottom: 10px; cursor: pointer;
+  }
+  .pay-option:hover { border-color: var(--accent); }
+  .pay-option.selected { border-color: var(--accent); background: var(--line); }
+  .pay-option input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+  .pay-option .pi { font-size: 22px; width: 30px; text-align: center; }
+  .pay-option .pt { font-size: 15px; font-weight: bold; }
+  .pay-option .ps { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .secure { text-align: center; font-size: 13px; color: var(--accent); margin-top: 14px; }
+  .pay-total { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 0; }
+  .pay-total b { font-size: 20px; }
+  .pay-btn { width: 100%; margin-top: 14px; padding: 15px; font-size: 16px; }
+
+  /* ---------- bookings ---------- */
+  .booking-item {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px; max-width: 620px; margin-left: auto; margin-right: auto;
+  }
+  .booking-item h4 { margin: 0 0 6px; font-size: 16px; }
+  .booking-item .meta { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .booking-item .id { font-size: 12px; color: var(--accent); letter-spacing: 1px; }
+
+  /* ---------- forms (profile + create event) ---------- */
+  .form { max-width: 620px; margin: 0 auto; }
+  .form label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  .form input, .form select {
+    width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
+    padding: 11px 12px; color: #fff; font-size: 15px; outline: none; font-family: inherit;
+  }
+  .form select option { background: var(--panel); }
+  .form input:disabled { opacity: .6; cursor: not-allowed; }
+  .form input:focus, .form select:focus { border-color: var(--accent); }
+  .create-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .create-grid .full { grid-column: 1 / -1; }
+  .hint-small { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .theme-title { font-size: 13px; color: var(--muted); margin: 22px 0 10px; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .theme-opt {
+    background: var(--bg); border: 2px solid var(--line); border-radius: 12px;
+    padding: 12px; cursor: pointer; text-align: left; color: #fff;
+  }
+  .theme-opt:hover { border-color: var(--accent); }
+  .theme-opt.selected { border-color: var(--accent); }
+  .theme-swatch { height: 28px; border-radius: 8px; margin-bottom: 8px; }
+  .theme-name { font-size: 14px; font-weight: bold; }
+
+  /* ---------- note popup ---------- */
+  #note {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; display: none; z-index: 150;
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 700px) {
+    .app { flex-direction: column; }
+    aside { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; }
+    .logo { margin: 0 12px 0 0; }
+    .logo .ticket { display: none; }
+    .nav { flex-direction: row; flex-wrap: wrap; }
+    .sidebar-foot { display: none; }
+    .hero h1 { font-size: 26px; }
+    .bottombar .primary { width: 100%; margin-left: 0; }
+    .create-grid { grid-template-columns: 1fr; }
+    .create-grid .full { grid-column: auto; }
+  }
+.dots-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(0,0,0,0.6); color: #fff; font-size: 20px;
+  cursor: pointer; line-height: 1; padding: 0 0 4px 0;
+}
+.dots-menu {
+  position: absolute; top: 40px; right: 0; min-width: 120px; z-index: 10;
+  background: #1e1b4b; border: 1px solid #3b2766; border-radius: 10px;
+  padding: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+.dots-menu button {
+  width: 100%; text-align: left; background: none; border: none;
+  color: #f87171; padding: 8px 10px; cursor: pointer; font-size: 14px; border-radius: 6px;
+}
+.dots-menu button:hover { background: rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="ticket">🎫</div>
+      <h2>ConcertBook</h2>
+      <p>Live the Music ♫</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active" onclick="switchAuth('login')">Log in</button>
+      <button id="tabSignup" onclick="switchAuth('signup')">Sign up</button>
+    </div>
+
+    <form id="formLogin" onsubmit="doLogin(event)">
+      <label for="lEmail">Email</label>
+      <input id="lEmail" type="email" placeholder="you@example.com" required>
+      <label for="lPass">Password</label>
+      <input id="lPass" type="password" placeholder="Your password" required>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+
+    <form id="formSignup" class="hidden" onsubmit="doSignup(event)">
+      <label for="sName">Full name</label>
+      <input id="sName" type="text" placeholder="Your name" required>
+      <label for="sEmail">Email</label>
+      <input id="sEmail" type="email" placeholder="you@example.com" required>
+      <label for="sPass">Password (at least 6 characters)</label>
+      <input id="sPass" type="password" placeholder="Create a password" required>
+      <label for="sPass2">Confirm password</label>
+      <input id="sPass2" type="password" placeholder="Type it again" required>
+
+      <div class="role-title">I want to</div>
+      <div class="role-pick">
+        <label class="role-opt"><input type="radio" name="role" value="user" checked> 🎧 Book tickets</label>
+        <label class="role-opt"><input type="radio" name="role" value="organiser"> 🎤 Host events</label>
+      </div>
+
+      <button class="primary" type="submit">Create account</button>
+    </form>
+
+    <div id="authMsg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="appShell" class="app" style="display:none">
+
+  <aside>
+    <div class="logo">
+      <div class="ticket">🎫</div>
+      <h2>ConcertBook</h2>
+      <p>Live the Music ♫</p>
+      <span id="roleBadge" class="role-badge">USER</span>
+    </div>
+
+    <nav class="nav">
+      <button id="nav-home" class="active" onclick="navTo('home')">🏠 Home</button>
+      <button id="nav-create" onclick="navTo('create')">➕ Create Event</button>
+      <button id="nav-book" onclick="navTo('bookings')">🎟️ My Bookings</button>
+      <button id="nav-fav" onclick="navTo('favorites')">♥ Favorites</button>
+      <button id="nav-prof" onclick="navTo('profile')">👤 Profile</button>
+      <button onclick="logout()">⎋ Logout</button>
+    </nav>
+
+    <div class="sidebar-foot">Music<br>Brings Us<br>Together ♥</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <input id="search" class="search" type="text" placeholder="Search concerts, artists, or locations..." oninput="applyFilters()">
+      <button class="icon-btn" title="Notifications" onclick="note('No new notifications')">🔔</button>
+      <div class="avatar" id="avatar">?</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============ HOME ============ -->
+      <section id="home" class="view active">
+        <div class="hero">
+          <div>
+            <h1 id="heroTitle">Book Your<br>Favourite Concert!</h1>
+            <p id="heroSub">Feel the Beat • Live the Moment</p>
+            <div id="heroBtns"></div>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+
+        <div class="chips" id="chips"></div>
+
+        <div class="section-head" id="upcoming">
+          <h3 id="gridTitle">⭐ Upcoming Concerts</h3>
+          <a onclick="navTo('home')">Refresh →</a>
+        </div>
+
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <!-- ============ CREATE EVENT (organisers) ============ -->
+      <section id="create" class="view">
+        <div class="panel">
+          <h2>🎤 Create an Event</h2>
+          <form class="form" onsubmit="doCreateEvent(event)">
+            <label for="evName">Event name</label>
+            <input id="evName" type="text" placeholder="e.g. Sunset Acoustic Night" required>
+
+            <div class="create-grid">
+              <div>
+                <label for="evGenre">Genre</label>
+                <select id="evGenre" required></select>
+              </div>
+              <div>
+                <label for="evCity">City</label>
+                <input id="evCity" type="text" placeholder="e.g. Mumbai" required>
+              </div>
+              <div class="full">
+                <label for="evVenue">Venue</label>
+                <input id="evVenue" type="text" placeholder="e.g. Grand Hall" required>
+              </div>
+              <div>
+                <label for="evDate">Date</label>
+                <input id="evDate" type="date" required>
+              </div>
+              <div>
+                <label for="evTime">Time</label>
+                <input id="evTime" type="text" placeholder="e.g. 7:00 PM" required>
+              </div>
+              <div>
+                <label for="evPrice">Starting price (₹)</label>
+                <input id="evPrice" type="number" min="0" step="50" placeholder="e.g. 2500" required>
+              </div>
+              <div>
+                <label for="evCapacity">Capacity (total tickets)</label>
+                <input id="evCapacity" type="number" min="1" max="5000" placeholder="e.g. 500" required>
+              </div>
+              <div class="full">
+                <label for="evImg">Poster image URL (optional)</label>
+                <input id="evImg" type="url" placeholder="https://... (leave empty to use a genre illustration)">
+                <div class="hint-small">If empty, a colourful illustration for the genre is used.</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="ghost" onclick="navTo('home')">Cancel</button>
+              <button type="submit" class="primary">Publish Event</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ MY BOOKINGS ============ -->
+      <section id="bookings" class="view">
+        <div class="section-head"><h3>🎟️ My Bookings</h3></div>
+        <div id="bookingList"></div>
+      </section>
+
+      <!-- ============ PROFILE ============ -->
+      <section id="profile" class="view">
+        <div class="panel">
+          <h2>Your Profile</h2>
+          <div class="form">
+            <label for="pName">Full name</label>
+            <input id="pName" type="text" placeholder="Your name">
+            <label for="pEmail">Email (cannot be changed)</label>
+            <input id="pEmail" type="email" disabled>
+            <label for="pRole">Account type (cannot be changed)</label>
+            <input id="pRole" type="text" disabled>
+            <label for="pPhone">Phone</label>
+            <input id="pPhone" type="tel" placeholder="+91 98765 43210">
+
+            <div class="theme-title">Event theme (changes the colours across the site)</div>
+            <div class="themes" id="themes"></div>
+
+            <div class="actions">
+              <button class="primary" onclick="saveProfile()">Save profile</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SEAT PAGE ============ -->
+      <section id="seats" class="view">
+        <div class="seat-head">
+          <button class="ghost" onclick="navTo('home')">← Back</button>
+          <div id="seatThumb" class="thumb"></div>
+          <div>
+            <h3 id="seatTitle">Select Your Seats</h3>
+            <p id="seatSub"></p>
+          </div>
+        </div>
+
+        <div class="legend" id="legend"></div>
+        <div class="hint" id="seatHint">Tap a seat to select it. Tap again to remove it.</div>
+
+        <div class="zoombar">
+          <button class="ghost" onclick="setZoom(zoom * 1.3)">Zoom +</button>
+          <button class="ghost" onclick="setZoom(zoom / 1.3)">Zoom -</button>
+          <button class="ghost" onclick="clearSeats()">Clear</button>
+        </div>
+        <div class="mapbox">
+          <svg id="seatmap" viewBox="-460 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="bottombar">
+          <div class="stat"><small>Selected seats</small><b id="selCount">0</b></div>
+          <div class="stat"><small>Total</small><b id="selTotal">₹0</b></div>
+          <div class="stat"><small>Seats left</small><b id="seatsLeft">0</b></div>
+          <div class="stat grow"><small>Your seats</small><div id="picks">No seats selected yet</div></div>
+          <button class="primary" onclick="goSummary()">Proceed to Payment</button>
+        </div>
+      </section>
+
+      <!-- ============ SUMMARY ============ -->
+      <section id="summary" class="view">
+        <div class="panel">
+          <h2>Booking Summary</h2>
+          <div id="sumThumb" class="sum-thumb"></div>
+          <div class="row"><span>Concert</span><span id="sumName"></span></div>
+          <div class="row"><span>Date</span><span id="sumDate"></span></div>
+          <div class="row"><span>Venue</span><span id="sumVenue"></span></div>
+          <div class="row"><span>Seats</span><span id="sumSeats"></span></div>
+          <div class="row"><span>Ticket total</span><span id="sumSub"></span></div>
+          <div class="row"><span>Convenience fee</span><span id="sumFee"></span></div>
+          <div class="row"><span>GST (18%)</span><span id="sumGst"></span></div>
+          <div class="row total"><span>Total Amount</span><span id="sumTotal"></span></div>
+          <div class="actions">
+            <button class="ghost" onclick="show('seats')">Back to seats</button>
+            <button class="primary" onclick="goPayment()">Continue to Payment →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAYMENT ============ -->
+      <section id="payment" class="view">
+        <div class="panel">
+          <h2>Choose Payment Method</h2>
+          <div class="pay-title">Select how you want to pay</div>
+          <div id="payOptions"></div>
+          <div class="pay-total">
+            <span>Total Amount</span>
+            <b id="payTotal">₹0</b>
+          </div>
+          <button class="primary pay-btn" onclick="payNow()">🔒 Pay Securely</button>
+          <div class="secure">Your payment is 100% secure</div>
+          <div class="actions">
+            <button class="ghost" onclick="show('summary')">← Back to summary</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONFIRM ============ -->
+      <section id="confirm" class="view">
+        <div class="panel" style="text-align:center">
+          <div style="font-size:54px">✅</div>
+          <h2>Booking Confirmed!</h2>
+          <p id="confirmText" style="color:var(--muted)"></p>
+          <p id="confirmId" style="color:var(--accent);letter-spacing:1px"></p>
+          <div class="actions" style="justify-content:center">
+            <button class="ghost" onclick="navTo('bookings')">View My Bookings</button>
+            <button class="primary" onclick="navTo('home')">Back to Home</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div id="note"></div>
+
+<script>
+// ---------- settings ----------
+const MAX_SEATS = 10;
+const FEE       = 180;
+const GST_RATE  = 0.18;
+
+// ---------- storage keys ----------
+function getUsers()      { return JSON.parse(localStorage.getItem('cb_users') || '[]'); }
+function saveUsers(list) { localStorage.setItem('cb_users', JSON.stringify(list)); }
+function getEvents()     { return JSON.parse(localStorage.getItem('cb_events') || 'null') || seedEvents(); }
+function saveEvents(list){ localStorage.setItem('cb_events', JSON.stringify(list)); }
+
+let currentUser = null;
+let currentEvents = [];
+
+function persistUser() {
+  if (!currentUser) return;
+  const list = getUsers();
+  const i = list.findIndex(u => u.email === currentUser.email);
+  if (i >= 0) list[i] = currentUser;
+  saveUsers(list);
+}
+
+function $(id) { return document.getElementById(id); }
+function isOrg() { return !!currentUser && currentUser.role === 'organiser'; }
+function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+function setAuthMsg(text, ok) {
+  const el = $('authMsg');
+  el.textContent = text;
+  el.className = 'auth-msg' + (ok ? ' ok' : '');
+}
+
+function switchAuth(mode) {
+  const isLogin = mode === 'login';
+  $('formLogin').classList.toggle('hidden', !isLogin);
+  $('formSignup').classList.toggle('hidden', isLogin);
+  $('tabLogin').classList.toggle('active', isLogin);
+  $('tabSignup').classList.toggle('active', !isLogin);
+  setAuthMsg('');
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  const email = $('lEmail').value.trim().toLowerCase();
+  const pw = $('lPass').value;
+  const user = getUsers().find(u => u.email === email);
+  if (!user || user.password !== pw) {
+    setAuthMsg('Wrong email or password.');
+    return;
+  }
+  loginAs(user);
+}
+
+function doSignup(e) {
+  e.preventDefault();
+  const name  = $('sName').value.trim();
+  const email = $('sEmail').value.trim().toLowerCase();
+  const pw    = $('sPass').value;
+  const pw2   = $('sPass2').value;
+  const role  = document.querySelector('input[name="role"]:checked').value;
+
+  if (!name) { setAuthMsg('Please enter your name.'); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { setAuthMsg('Please enter a valid email.'); return; }
+  if (pw.length < 6) { setAuthMsg('Password must be at least 6 characters.'); return; }
+  if (pw !== pw2) { setAuthMsg('Passwords do not match.'); return; }
+
+  const users = getUsers();
+  if (users.some(u => u.email === email)) {
+    setAuthMsg('An account with this email already exists. Please log in.');
+    return;
+  }
+
+  const user = { name, email, password: pw, role, phone: '', theme: 'midnight', favs: [], bookings: [] };
+  users.push(user);
+  saveUsers(users);
+  setAuthMsg('Account created!', true);
+  loginAs(user);
+}
+
+function loginAs(user) {
+  if (!user.role) user.role = 'user';           // accounts made before roles existed
+  currentUser = user;
+  currentEvents = getEvents();
+  applyTheme(user.theme || 'midnight');
+  updateAvatar();
+  applyRoleUI();
+  $('authScreen').style.display = 'none';
+  $('appShell').style.display = 'flex';
+  navTo('home');
+  note(`Welcome, ${user.name}!`);
+}
+
+function showAuth() {
+  $('appShell').style.display = 'none';
+  $('authScreen').style.display = 'flex';
+  $('formLogin').reset();
+  $('formSignup').reset();
+  switchAuth('login');
+}
+
+function logout() {
+  currentUser = null;
+  applyTheme('midnight');
+  showAuth();
+}
+
+// Shows/hides buttons and text depending on user or organiser
+function applyRoleUI() {
+  const org = isOrg();
+  $('roleBadge').textContent = org ? 'ORGANISER' : 'USER';
+  $('nav-create').classList.toggle('hidden', !org);
+  $('nav-book').classList.toggle('hidden', org);
+  $('nav-fav').classList.toggle('hidden', org);
+  $('pRole').value = org ? 'Organiser' : 'User';
+  $('gridTitle').textContent = org ? '🎪 My Events' : '⭐ Upcoming Concerts';
+
+  $('heroTitle').innerHTML = org ? 'Host Your<br>Next Big Event!' : 'Book Your<br>Favourite Concert!';
+  $('heroSub').textContent = org ? 'Create events • Set capacity • Track ticket sales' : 'Feel the Beat • Live the Moment';
+  $('heroBtns').innerHTML = org
+    ? `<button class="primary" onclick="navTo('create')">+ Create Event</button>`
+    : `<button class="primary" onclick="document.getElementById('upcoming').scrollIntoView({behavior:'smooth'})">Explore Events →</button>`;
+
+  // genre dropdown on the create form
+  $('evGenre').innerHTML = GENRES.filter(g => g !== 'All')
+    .map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+// ---------- themes ----------
+const THEMES = {
+  midnight: { name: 'Midnight', bg: '#0b0716', panel: '#140c24', line: '#2a1a4d', line2: '#3b2766', accent: '#a855f7', accent2: '#db2777', muted: '#b9a6e6' },
+  neon:     { name: 'Neon',     bg: '#05060f', panel: '#0c1224', line: '#1e3a5f', line2: '#27507f', accent: '#22d3ee', accent2: '#ec4899', muted: '#9fc5e8' },
+  sunset:   { name: 'Sunset',   bg: '#140707', panel: '#21100f', line: '#4a1f1a', line2: '#6b2c24', accent: '#f97316', accent2: '#e11d48', muted: '#f5c2b0' },
+  ocean:    { name: 'Ocean',    bg: '#06111c', panel: '#0b1d2e', line: '#1b3a57', line2: '#24507a', accent: '#38bdf8', accent2: '#2563eb', muted: '#a5c9e6' },
+  forest:   { name: 'Forest',   bg: '#06120d', panel: '#0c1f17', line: '#1d4032', line2: '#275a46', accent: '#34d399', accent2: '#059669', muted: '#a7d9c3' }
+};
+let currentTheme = 'midnight';
+
+function applyTheme(key) {
+  const t = THEMES[key] || THEMES.midnight;
+  currentTheme = THEMES[key] ? key : 'midnight';
+  const root = document.documentElement.style;
+  root.setProperty('--bg', t.bg);
+  root.setProperty('--panel', t.panel);
+  root.setProperty('--line', t.line);
+  root.setProperty('--line2', t.line2);
+  root.setProperty('--accent', t.accent);
+  root.setProperty('--accent2', t.accent2);
+  root.setProperty('--muted', t.muted);
+  renderThemes();
+}
+
+function renderThemes() {
+  $('themes').innerHTML = Object.keys(THEMES).map(k => {
+    const t = THEMES[k];
+    return `
+      <button class="theme-opt ${k === currentTheme ? 'selected' : ''}" onclick="pickTheme('${k}')">
+        <div class="theme-swatch" style="background:linear-gradient(90deg, ${t.accent2}, ${t.accent})"></div>
+        <div class="theme-name">${t.name}</div>
+      </button>`;
+  }).join('');
+}
+
+function pickTheme(key) {
+  applyTheme(key);
+  if (currentUser) { currentUser.theme = key; persistUser(); }
+}
+
+// ---------- payment methods ----------
+const PAY_METHODS = [
+  { id: 'upi',    icon: '📱', title: 'UPI',                 sub: 'Pay with GPay, PhonePe, Paytm or any UPI app' },
+  { id: 'card',   icon: '💳', title: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay' },
+  { id: 'net',    icon: '🏦', title: 'Net Banking',         sub: 'All major banks supported' },
+  { id: 'wallet', icon: '👛', title: 'Wallets',             sub: 'Paytm, PhonePe, Amazon Pay' }
+];
+let selectedPay = 'upi';
+
+// ---------- starter events (used the first time the site opens) ----------
+const GENRES = ['All', 'Electronic', 'Classical', 'Hip-Hop', 'Rock', 'Pop', 'Bollywood'];
+
+// Colours and illustration used for each genre when a poster photo is not given
+const GENRE_LOOK = {
+  Electronic: { grad: ['#22d3ee', '#701a75'], motif: 'pulse' },
+  Classical:  { grad: ['#b45309', '#1c1917'], motif: 'piano' },
+  'Hip-Hop':  { grad: ['#eab308', '#111827'], motif: 'boombox' },
+  Rock:       { grad: ['#b91c1c', '#111827'], motif: 'guitar' },
+  Pop:        { grad: ['#ec4899', '#7c3aed'], motif: 'star' },
+  Bollywood:  { grad: ['#4f46e5', '#1e1b4b'], motif: 'mic' }
+};
+
+function seedEvents() {
+  const base = [
+    { id: 1,  name: 'Arijit Singh Live in Delhi', genre: 'Bollywood', city: 'Delhi',     mon: 'MAR', day: '27', date: '27 Mar 2027', time: '6:00 PM', venue: 'Jawaharlal Nehru Stadium', fromPrice: 3000, capacity: 800, img: 'images/arijit-delhi.jpg' },
+    { id: 2,  name: 'Sunburn Pop Night', genre: 'Pop', city: 'Mumbai', mon: 'APR', day: '10', date: '10 Apr 2027', time: '7:00 PM', venue: 'NSCI Dome', fromPrice: 4000, capacity: 600, img: 'images/sunburn-pop.jpg' },
+    { id: 6,  name: 'Bollywood Night Show', genre: 'Bollywood', city: 'Mumbai', mon: 'JUN', day: '12', date: '12 Jun 2027', time: '7:00 PM', venue: 'Grand Hall', fromPrice: 2800, capacity: 400, img: 'images/bollywood-night.jpg' },
+    { id: 7,  name: 'Rock The Night', genre: 'Rock', city: 'Bengaluru', mon: 'JUN', day: '25', date: '25 Jun 2027', time: '8:00 PM', venue: 'Open Air Amphitheatre', fromPrice: 2200, capacity: 700, img: 'images/rock-the-night.jpg' },
+    { id: 9,  name: 'A.R. Rahman Live', genre: 'Bollywood', city: 'Chennai', mon: 'JUL', day: '18', date: '18 Jul 2027', time: '6:30 PM', venue: 'Indoor Stadium', fromPrice: 4500, capacity: 500, img: 'images/ar-rahman.jpg' },
+    { id: 10, name: 'Electric Pulse', genre: 'Electronic', city: 'Goa', mon: 'AUG', day: '01', date: '01 Aug 2027', time: '9:00 PM', venue: 'Beach Arena', fromPrice: 2500, capacity: 900, img: 'images/electric-pulse.jpg' }
+  ];
+  const events = base.map(e => ({
+    ...e,
+    time: e.time,
+    grad: GENRE_LOOK[e.genre].grad,
+    motif: GENRE_LOOK[e.genre].motif,
+    owner: null,              // starter events belong to nobody
+    bookedSeats: []
+  }));
+  saveEvents(events);
+  return events;
+}
+
+// ---------- illustrations (used when a photo is missing) ----------
+const PIANO_KEYS = [0,1,2,3,4,5].map(i => `<rect x="${124 + i * 28}" y="112" width="14" height="40" fill="#111"/>`).join('');
+
+const MOTIFS = {
+  mic: `<rect x="186" y="62" width="28" height="58" rx="14" fill="#fff"/>
+        <path d="M162 112 Q162 162 200 162 Q238 162 238 112" stroke="#fff" stroke-width="6" fill="none"/>
+        <line x1="200" y1="162" x2="200" y2="196" stroke="#fff" stroke-width="6"/>
+        <line x1="172" y1="198" x2="228" y2="198" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
+  star: `<polygon points="200,58 216,102 262,102 225,128 239,172 200,146 161,172 175,128 138,102 184,102" fill="#fff"/>`,
+  boombox: `<rect x="110" y="88" width="180" height="90" rx="12" fill="#111" stroke="#fff" stroke-width="4"/>
+            <circle cx="150" cy="133" r="26" fill="#222" stroke="#fff" stroke-width="3"/>
+            <circle cx="250" cy="133" r="26" fill="#222" stroke="#fff" stroke-width="3"/>
+            <circle cx="150" cy="133" r="9" fill="#fff"/>
+            <circle cx="250" cy="133" r="9" fill="#fff"/>`,
+  spot: `<polygon points="200,40 150,200 250,200" fill="#fff" opacity=".35"/>
+         <circle cx="200" cy="40" r="14" fill="#fff"/>
+         <circle cx="200" cy="40" r="6" fill="#111"/>`,
+  guitar: `<rect x="193" y="36" width="14" height="110" fill="#fff"/>
+           <rect x="186" y="26" width="28" height="18" rx="4" fill="#fff"/>
+           <circle cx="182" cy="160" r="36" fill="#fff"/>
+           <circle cx="222" cy="182" r="30" fill="#fff"/>
+           <circle cx="182" cy="160" r="10" fill="#111"/>`,
+  piano: `<rect x="108" y="112" width="184" height="72" rx="6" fill="#fff"/>
+          <rect x="108" y="112" width="184" height="12" fill="#111"/>
+          ${PIANO_KEYS}`,
+  pulse: `<circle cx="200" cy="120" r="28" fill="none" stroke="#fff" stroke-width="5"/>
+          <circle cx="200" cy="120" r="56" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+          <circle cx="200" cy="120" r="84" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>
+          <circle cx="200" cy="120" r="10" fill="#fff"/>`
+};
+
+const BEAMS = `<polygon points="200,0 60,240 140,240" fill="#fff" opacity=".08"/>
+               <polygon points="200,0 260,240 340,240" fill="#fff" opacity=".08"/>`;
+
+function illustrationUrl(c) {
+  const [a, b] = c.grad;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+    `<rect width="400" height="240" fill="url(#g)"/>` +
+    BEAMS +
+    `<g>${MOTIFS[c.motif] || MOTIFS.mic}</g></svg>`;
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}') center/cover no-repeat`;
+}
+
+function posterInner(c) {
+  const photo = c.img
+    ? `<img class="poster-img" src="${c.img}" alt="${c.name}" onerror="this.remove()">`
+    : '';
+  return `<div class="art" style="background:${illustrationUrl(c)}"></div>${photo}<div class="poster-shade"></div>`;
+}
+
+// ---------- state ----------
+let currentConcert = null;
+let currentGenre = 'All';
+let showFavsOnly = false;
+let zoom = 1;
+let booked = new Set();
+const selected = new Set();
+const seats = [];
+const rowLabels = [];
+const seatById = {};
+
+function isFav(id) { return !!currentUser && currentUser.favs.includes(id); }
+
+// Seats still free for an event (capacity minus tickets already sold)
+function seatsLeft(ev) {
+  return Math.max(0, ev.capacity - ev.bookedSeats.length);
+}
+
+// ---------- seat map settings ----------
+const CX = 500, CY = 110;
+const SEAT = 26;
+const PITCH = 32;
+const NUM_SIZE = 14;
+const LETTER_SIZE = 20;
+
+const SECTIONS = [
+  { code: 'VVIP', name: 'VVIP',           color: '#1e9e4a', txt: '#ffffff', price: 12000, rIn: 240, rOut: 312, from: -50, to: 50,  letters: 'AB' },
+  { code: 'VIP',  name: 'VIP',            color: '#d9412b', txt: '#ffffff', price: 9000,  rIn: 330, rOut: 402, from: -58, to: 58,  letters: 'CD' },
+  { code: 'PLAT', name: 'Platinum',       color: '#d1d5db', txt: '#111111', price: 6500,  rIn: 420, rOut: 492, from: -66, to: 66,  letters: 'EF' },
+  { code: 'DIA',  name: 'Diamond',        color: '#9c2a7e', txt: '#ffffff', price: 4500,  rIn: 510, rOut: 582, from: -74, to: 74,  letters: 'GH' },
+  { code: 'GOLD', name: 'Gold',           color: '#e8801f', txt: '#ffffff', price: 3000,  rIn: 600, rOut: 744, from: -82, to: 82,  letters: 'IJKL' },
+  { code: 'SB-1', name: 'Silver Balcony', color: '#1f8fd6', txt: '#ffffff', price: 1800,  rIn: 770, rOut: 842, from: -95, to: 95,  letters: 'MN' },
+  { code: 'SB-2', name: 'Silver Balcony', color: '#1f8fd6', txt: '#ffffff', price: 1800,  rIn: 860, rOut: 932, from: -95, to: 95,  letters: 'OP' }
+];
+
+// ---------- navigation ----------
+const VIEWS = ['home', 'create', 'seats', 'summary', 'payment', 'confirm', 'bookings', 'profile'];
+
+function show(view) {
+  VIEWS.forEach(v => $(v).classList.toggle('active', v === view));
+  window.scrollTo(0, 0);
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  if (id) $(id).classList.add('active');
+}
+
+function navTo(where) {
+  if (!currentUser) { showAuth(); return; }
+  currentEvents = getEvents();
+
+  if (where === 'favorites') {
+    showFavsOnly = true;
+    setActiveNav('nav-fav');
+    show('home');
+    applyFilters();
+  } else if (where === 'bookings') {
+    showFavsOnly = false;
+    setActiveNav('nav-book');
+    renderBookings();
+    show('bookings');
+  } else if (where === 'profile') {
+    showFavsOnly = false;
+    setActiveNav('nav-prof');
+    loadProfileForm();
+    show('profile');
+  } else if (where === 'create') {
+    if (!isOrg()) { note('Only organiser accounts can create events'); return; }
+    showFavsOnly = false;
+    setActiveNav('nav-create');
+    $('evGenre').value = 'Pop';
+    show('create');
+  } else { // home
+    showFavsOnly = false;
+    setActiveNav('nav-home');
+    show('home');
+    applyFilters();
+  }
+}
+
+function note(text) {
+  const el = $('note');
+  el.textContent = text;
+  el.style.display = 'block';
+  clearTimeout(note.t);
+  note.t = setTimeout(() => el.style.display = 'none', 1800);
+}
+
+// ---------- profile ----------
+function loadProfileForm() {
+  $('pName').value = currentUser.name;
+  $('pEmail').value = currentUser.email;
+  $('pPhone').value = currentUser.phone;
+  $('pRole').value = isOrg() ? 'Organiser' : 'User';
+  renderThemes();
+}
+
+function saveProfile() {
+  currentUser.name  = $('pName').value.trim() || currentUser.name;
+  currentUser.phone = $('pPhone').value.trim();
+  persistUser();
+  updateAvatar();
+  note('Profile saved');
+}
+
+function updateAvatar() {
+  const letter = currentUser && currentUser.name ? currentUser.name[0].toUpperCase() : '?';
+  $('avatar').textContent = letter;
+}
+
+// ---------- create event (organisers) ----------
+function doCreateEvent(e) {
+  e.preventDefault();
+  if (!isOrg()) return;
+
+  const name     = $('evName').value.trim();
+  const genre    = $('evGenre').value;
+  const city     = $('evCity').value.trim();
+  const venue    = $('evVenue').value.trim();
+  const dateVal  = $('evDate').value;
+  const time     = $('evTime').value.trim();
+  const price    = Number($('evPrice').value);
+  const capacity = Math.floor(Number($('evCapacity').value));
+  const img      = $('evImg').value.trim();
+
+  if (!dateVal) { note('Please pick a date'); return; }
+  if (price < 0) { note('Price cannot be negative'); return; }
+  if (capacity < 1) { note('Capacity must be at least 1'); return; }
+
+  const d = new Date(dateVal + 'T00:00:00');
+  const look = GENRE_LOOK[genre] || GENRE_LOOK.Pop;
+
+  const ev = {
+    id: Date.now(),
+    name, genre, city, venue, time,
+    mon: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+    day: String(d.getDate()).padStart(2, '0'),
+    date: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    fromPrice: price,
+    capacity,
+    grad: look.grad,
+    motif: look.motif,
+    img: img || '',
+    owner: currentUser.email,
+    organiser: currentUser.name,
+    bookedSeats: []
+  };
+
+  const list = getEvents();
+  list.push(ev);
+  saveEvents(list);
+
+  e.target.reset();
+  note('Event published!');
+  navTo('home');
+}
+
+// ---------- my bookings ----------
+function renderBookings() {
+  const el = $('bookingList');
+  const list = currentUser.bookings;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">No bookings yet. Choose a concert from the home page to book seats.</div>`;
+    return;
+  }
+  el.innerHTML = list.slice().reverse().map(b => `
+    <div class="booking-item">
+      <div class="id">${b.id}</div>
+      <h4>${b.concert}</h4>
+      <div class="meta">
+        ${b.date} · ${b.time}<br>
+        ${b.venue}<br>
+        Seats: ${b.seats}<br>
+        Paid by: ${b.payMethod}<br>
+        Total paid: ${inr(b.total)}
+      </div>
+    </div>`).join('');
+}
+
+// ---------- home: chips, search, cards ----------
+function renderChips() {
+  $('chips').innerHTML = GENRES.map(g =>
+    `<button class="chip ${g === currentGenre ? 'active' : ''}" onclick="setGenre('${g}')">${g}</button>`
+  ).join('');
+}
+
+function setGenre(g) {
+  currentGenre = g;
+  renderChips();
+  applyFilters();
+}
+
+function renderHeroStats(all, mine) {
+  const sold = all.reduce((s, e) => s + e.bookedSeats.length, 0);
+  const cap  = all.reduce((s, e) => s + e.capacity, 0);
+  if (isOrg()) {
+    const mySold = mine.reduce((s, e) => s + e.bookedSeats.length, 0);
+    const myCap  = mine.reduce((s, e) => s + e.capacity, 0);
+    $('heroStats').innerHTML = `
+      <div class="hero-stat"><small>My events</small><b>${mine.length}</b></div>
+      <div class="hero-stat"><small>Tickets sold</small><b>${mySold}/${myCap}</b></div>`;
+  } else {
+    $('heroStats').innerHTML = `
+      <div class="hero-stat"><small>Events</small><b>${all.length}</b></div>
+      <div class="hero-stat"><small>Seats left</small><b>${cap - sold}</b></div>`;
+  }
+}
+
+function applyFilters() {
+  currentEvents = getEvents();
+  const q = $('search').value.trim().toLowerCase();
+
+  // Organisers see only their own events; users see everything
+  const mine = currentEvents.filter(c => isOrg() ? c.owner === currentUser.email : true);
+  renderHeroStats(currentEvents, currentEvents.filter(c => c.owner === currentUser.email));
+
+  const list = mine.filter(c => {
+    if (showFavsOnly && !isFav(c.id)) return false;
+    if (currentGenre !== 'All' && c.genre !== currentGenre) return false;
+    if (q && !(`${c.name} ${c.city} ${c.venue} ${c.genre}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  renderCards(list);
+}
+
+function toggleMenu(id) {
+  document.querySelectorAll('.dots-menu').forEach(m => {
+    if (m.id !== 'menu-' + id) m.style.display = 'none';
+  });
+  const m = document.getElementById('menu-' + id);
+  if (m) m.style.display = m.style.display === 'block' ? 'none' : 'block';
+}
+
+const deletedIds = new Set();
+
+function deleteConcert(id) {
+  if (!confirm('Delete this concert?')) return;
+  deletedIds.add(id);
+  const i = currentEvents.findIndex(c => c.id === id);
+  if (i !== -1) currentEvents.splice(i, 1);
+  applyFilters();
+}
+
+function renderCards(list) {
+  list = list.filter(c => !deletedIds.has(c.id));
+  const el = $('cards');
+  if (!list.length) {
+    let msg = 'No concerts match your search.';
+    if (showFavsOnly) msg = 'No favourites yet. Tap ♥ on a concert to save it.';
+    if (isOrg() && !currentEvents.some(c => c.owner === currentUser.email)) {
+      msg = 'You have not created any events yet. Tap "+ Create Event" to publish your first one.';
+    }
+    el.innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(c => {
+    const left = seatsLeft(c);
+    const soldOut = left === 0;
+    const orgStats = isOrg()
+      ? `<div class="cap">${c.bookedSeats.length} sold · ${c.capacity} capacity</div>`
+      : `<div class="cap ${soldOut ? 'out' : ''}">${soldOut ? 'Sold out' : left + ' seats left'} · ${c.capacity} capacity</div>`;
+
+    return `
+    <div class="card" onclick="openConcert(${c.id})">
+      <div class="poster">
+        ${posterInner(c)}
+        <span>${c.name}</span>
+        ${soldOut ? '<div class="soldout-tag">SOLD OUT</div>' : ''}
+        ${isOrg() ? '' : `<button class="heart ${isFav(c.id) ? 'on' : ''}" onclick="event.stopPropagation(); toggleFav(${c.id})">${isFav(c.id) ? '♥' : '♡'}</button>`}
+        <div style="position:absolute;top:10px;right:52px;z-index:5;">
+          <button class="dots-btn" onclick="event.stopPropagation(); toggleMenu(${c.id})" title="More">⋮</button>
+          <div class="dots-menu" id="menu-${c.id}" style="display:none;" onclick="event.stopPropagation();">
+            <button onclick="event.stopPropagation(); deleteConcert(${c.id})">Delete</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="date-badge"><div class="m">${c.mon}</div><div class="d">${c.day}</div></div>
+        <h4>${c.name}</h4>
+        <div class="loc">📍 ${c.venue}, ${c.city}</div>
+        <div class="price">${inr(c.fromPrice)}+</div>
+        ${orgStats}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleFav(id) {
+  const favs = currentUser.favs;
+  const i = favs.indexOf(id);
+  if (i >= 0) { favs.splice(i, 1); note('Removed from favourites'); }
+  else { favs.push(id); note('Added to favourites'); }
+  persistUser();
+  applyFilters();
+}
+
+// ---------- seat map ----------
+function buildSeats() {
+  for (const sec of SECTIONS) {
+    const rows = sec.letters.length;
+    const rowGap = (sec.rOut - sec.rIn) / rows;
+    const spanRad = (sec.to - sec.from) * Math.PI / 180;
+
+    for (let r = 0; r < rows; r++) {
+      const rr = sec.rIn + (r + 0.5) * rowGap;
+      const letter = sec.letters[r];
+      const count = Math.max(4, Math.round(rr * spanRad / PITCH));
+
+      for (let s = 0; s < count; s++) {
+        const deg = sec.from + (s + 0.5) * (sec.to - sec.from) / count;
+        const rad = deg * Math.PI / 180;
+        const seat = {
+          id: `${sec.code}-${letter}${s + 1}`,
+          x: CX + rr * Math.sin(rad),
+          y: CY + rr * Math.cos(rad),
+          sec, letter,
+          seatNo: s + 1
+        };
+        seats.push(seat);
+        seatById[seat.id] = seat;
+      }
+
+      const edgeL = (sec.from - 4) * Math.PI / 180;
+      const edgeR = (sec.to + 4) * Math.PI / 180;
+      rowLabels.push({ letter, x: CX + rr * Math.sin(edgeL), y: CY + rr * Math.cos(edgeL) + 7 });
+      rowLabels.push({ letter, x: CX + rr * Math.sin(edgeR), y: CY + rr * Math.cos(edgeR) + 7 });
+    }
+  }
+}
+
+function drawMap() {
+  let html =
+    `<rect x="400" y="8" width="200" height="50" rx="6" fill="#cfcfcf"/>` +
+    `<text x="500" y="41" text-anchor="middle" font-size="24" font-weight="bold" fill="#222">STAGE</text>`;
+
+  for (const s of seats) {
+    const isBooked = booked.has(s.id);
+    const isOn = selected.has(s.id);
+    const fill = isBooked ? '#555' : (isOn ? '#ff2d95' : s.sec.color);
+    const txt = isOn ? '#ffffff' : s.sec.txt;
+    const size = SEAT * (isOn ? 1.15 : 1);
+    const x = s.x - size / 2;
+    const y = s.y - size / 2;
+    const title = `${s.sec.name} - Row ${s.letter}, Seat ${s.seatNo} - ${inr(s.sec.price)}${isBooked ? ' (Booked)' : ''}`;
+
+    html +=
+      `<g>` +
+      `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" rx="4" ` +
+      `fill="${fill}" opacity="${isBooked ? 0.4 : 1}" data-id="${s.id}" ${isBooked ? 'data-booked="1"' : ''}>` +
+      `<title>${title}</title></rect>` +
+      `<text x="${s.x.toFixed(1)}" y="${(s.y + NUM_SIZE * 0.35).toFixed(1)}" font-size="${NUM_SIZE}" font-weight="bold" ` +
+      `text-anchor="middle" fill="${txt}" pointer-events="none">${s.seatNo}</text>` +
+      `</g>`;
+  }
+
+  for (const l of rowLabels) {
+    html += `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" font-size="${LETTER_SIZE}" font-weight="bold" ` +
+            `text-anchor="middle" fill="#ffffff" pointer-events="none">${l.letter}</text>`;
+  }
+
+  $('seatmap').innerHTML = html;
+}
+
+function buildLegend() {
+  const seen = {};
+  let html = '';
+  for (const s of SECTIONS) {
+    if (seen[s.name]) continue;
+    seen[s.name] = true;
+    html += `<span><i class="sw" style="background:${s.color}"></i>${s.name} ${inr(s.price)}</span>`;
+  }
+  html += `<span><i class="sw" style="background:#555"></i>Booked</span>`;
+  html += `<span><i class="sw" style="background:#ff2d95"></i>Selected</span>`;
+  $('legend').innerHTML = html;
+}
+
+function openConcert(id) {
+  currentEvents = getEvents();
+  currentConcert = currentEvents.find(c => c.id === id);
+  if (!currentConcert) return;
+
+  if (seatsLeft(currentConcert) === 0 && !isOrg()) {
+    note('This event is sold out');
+    return;
+  }
+
+  selected.clear();
+  zoom = 1;
+  $('seatmap').style.width = '100%';
+  $('seatTitle').textContent = currentConcert.name;
+  $('seatSub').textContent = `${currentConcert.date} · ${currentConcert.time} · ${currentConcert.venue}`;
+  $('seatThumb').innerHTML = posterInner(currentConcert);
+  $('seatHint').textContent = `Tap a seat to select it. Tap again to remove it. You can pick up to ${Math.min(MAX_SEATS, seatsLeft(currentConcert))} seats.`;
+  loadBooked();
+  show('seats');
+  updateBar();
+}
+
+$('seatmap').addEventListener('click', e => {
+  const el = e.target.closest('rect[data-id]');
+  if (!el || el.dataset.booked) return;
+
+  const id = el.dataset.id;
+  if (selected.has(id)) {
+    selected.delete(id);
+  } else {
+    const limit = Math.min(MAX_SEATS, seatsLeft(currentConcert) - selected.size);
+    if (limit <= 0) {
+      note(seatsLeft(currentConcert) === 0 ? 'Sold out' : `You can select up to ${MAX_SEATS} seats`);
+      return;
+    }
+    selected.add(id);
+  }
+  drawMap();
+  updateBar();
+});
+
+function subtotal() {
+  let sub = 0;
+  selected.forEach(id => sub += seatById[id].sec.price);
+  return sub;
+}
+
+function totals() {
+  const sub = subtotal();
+  const fee = selected.size ? FEE : 0;
+  const gst = Math.round(GST_RATE * (sub + fee));
+  return { sub, fee, gst, total: sub + fee + gst };
+}
+
+function updateBar() {
+  const t = totals();
+  $('selCount').textContent = selected.size;
+  $('selTotal').textContent = inr(t.total);
+  $('seatsLeft').textContent = currentConcert ? seatsLeft(currentConcert) : 0;
+  $('picks').textContent = selected.size
+    ? [...selected].join(', ')
+    : 'No seats selected yet';
+}
+
+function clearSeats() {
+  selected.clear();
+  drawMap();
+  updateBar();
+}
+
+function setZoom(z) {
+  zoom = Math.min(3, Math.max(1, z));
+  $('seatmap').style.width = (zoom * 100) + '%';
+}
+
+// ---------- summary ----------
+function goSummary() {
+  if (!selected.size) {
+    note('Please select at least one seat');
+    return;
+  }
+  const t = totals();
+  $('sumThumb').innerHTML = posterInner(currentConcert);
+  $('sumName').textContent  = currentConcert.name;
+  $('sumDate').textContent  = `${currentConcert.date}, ${currentConcert.time}`;
+  $('sumVenue').textContent = currentConcert.venue;
+  $('sumSeats').textContent = [...selected].join(', ');
+  $('sumSub').textContent   = inr(t.sub);
+  $('sumFee').textContent   = inr(t.fee);
+  $('sumGst').textContent   = inr(t.gst);
+  $('sumTotal').textContent = inr(t.total);
+  show('summary');
+}
+
+// ---------- payment ----------
+function goPayment() {
+  renderPayOptions();
+  $('payTotal').textContent = inr(totals().total);
+  show('payment');
+}
+
+function renderPayOptions() {
+  $('payOptions').innerHTML = PAY_METHODS.map(m => `
+    <label class="pay-option ${m.id === selectedPay ? 'selected' : ''}" onclick="selectPay('${m.id}')">
+      <input type="radio" name="paymethod" value="${m.id}" ${m.id === selectedPay ? 'checked' : ''}>
+      <span class="pi">${m.icon}</span>
+      <div>
+        <div class="pt">${m.title}</div>
+        <div class="ps">${m.sub}</div>
+      </div>
+    </label>`).join('');
+}
+
+function selectPay(id) {
+  selectedPay = id;
+  renderPayOptions();
+}
+
+function payNow() {
+  const method = PAY_METHODS.find(m => m.id === selectedPay);
+  if (!method) {
+    note('Please choose a payment method');
+    return;
+  }
+  confirmBooking(method.title);
+}
+
+// ---------- confirm ----------
+function confirmBooking(payMethod) {
+  // Re-check capacity in case someone else booked seats meanwhile
+  const list = getEvents();
+  const ev = list.find(c => c.id === currentConcert.id);
+  const chosen = [...selected];
+
+  if (!ev || chosen.length > seatsLeft(ev)) {
+    note('Not enough seats left for this event');
+    return;
+  }
+
+  const t = totals();
+  const booking = {
+    id: 'CB' + Date.now().toString().slice(-8),
+    concert: ev.name,
+    date: `${ev.date}, ${ev.time}`,
+    time: ev.time,
+    venue: ev.venue,
+    seats: chosen.join(', '),
+    payMethod,
+    total: t.total
+  };
+
+  ev.bookedSeats.push(...chosen);
+  saveEvents(list);
+
+  currentUser.bookings.push(booking);
+  persistUser();
+
+  // TODO: send the booking and payment to your payment gateway / backend here
+  $('confirmText').textContent = `${booking.seats} booked for ${booking.concert} (paid by ${payMethod}).`;
+  $('confirmId').textContent = `Booking ID: ${booking.id}`;
+  setActiveNav('nav-book');
+  show('confirm');
+}
+
+// ---------- booked seats (backend + local) ----------
+async function loadBooked() {
+  const localSeats = currentConcert.bookedSeats || [];
+  booked = new Set(localSeats);
+  drawMap();
+  try {
+    const res = await fetch(`/api/concerts/${currentConcert.id}/booked`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const remote = await res.json();   // e.g. ["GOLD-I3", "SB-1-M5"]
+    booked = new Set([...localSeats, ...remote]);
+  } catch (err) {
+    console.warn('Booked seats not loaded from server:', err.message);
+  }
+  drawMap();
+}
+
+// ---------- start ----------
+buildSeats();
+buildLegend();
+renderChips();
+drawMap();
+updateBar();
+
+showAuth();
+</script>
+<script>
+(function () {
+  console.log('TTL timer loaded');
+  const HOLD_SECONDS = 180;
+  let endsAt = null;
+  let timerId = null;
+
+  // Create the timer box at the top of the screen, so it's always visible
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#2a0f2e;color:#ffb3d9;font-weight:bold;padding:10px 18px;border-radius:10px;display:none;';
+  box.innerHTML = 'Seats held for <span id="ttl-time">03:00</span>';
+  document.body.appendChild(box);
+
+  function selectedCount() {
+    const el = document.getElementById('selCount');
+    return el ? (parseInt(el.textContent, 10) || 0) : 0;
+  }
+
+  function tick() {
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    const mins = String(Math.floor(left / 60)).padStart(2, '0');
+    const secs = String(left % 60).padStart(2, '0');
+    document.getElementById('ttl-time').textContent = mins + ':' + secs;
+    if (left <= 0) {
+      stop();
+      if (typeof clearSeats === 'function') clearSeats();
+      alert('Your 3-minute hold has expired. Please select your seats again.');
+    }
+  }
+
+  function start() {
+    if (timerId) return;
+    endsAt = Date.now() + HOLD_SECONDS * 1000;
+    box.style.display = 'block';
+    tick();
+    timerId = setInterval(tick, 1000);
+  }
+
+  function stop() {
+    clearInterval(timerId);
+    timerId = null;
+    endsAt = null;
+    box.style.display = 'none';
+  }
+
+  // Check the selected seat count twice a second
+  setInterval(function () {
+    const seatView = document.getElementById('seats');
+    const onSeatPage = seatView && seatView.offsetParent !== null;
+    if (!onSeatPage) {
+      if (timerId) stop();
+      return;
+    }
+    if (selectedCount() > 0) start();
+    else if (timerId) stop();
+  }, 500);
+})();
+</script>
+<script>
+(function () {
+  function cancelBooking(booking) {
+    if (!confirm('Cancel this booking? The seats will be freed on this computer.')) return;
+
+    // Free the seats for this concert
+    const list = getEvents();
+    const ev = list.find(e => e.name === booking.concert);
+    if (ev && Array.isArray(ev.bookedSeats)) {
+      const labels = String(booking.seats).split(/,\s*/);
+      ev.bookedSeats = ev.bookedSeats.filter(s => !labels.includes(s));
+      saveEvents(list);
+    }
+
+    // Remove the booking from the user
+    currentUser.bookings = currentUser.bookings.filter(b => b !== booking);
+    persistUser();
+    renderBookings();
+    note('Booking cancelled');
+  }
+
+  // Add a Cancel button to each booking card
+  function addCancelButtons() {
+    const listEl = document.getElementById('bookingList');
+    if (!listEl || !currentUser) return;
+    const bookings = currentUser.bookings || [];
+    Array.from(listEl.children).forEach(function (card, i) {
+      if (card.querySelector('.cancel-btn')) return;
+      const booking = bookings[bookings.length - 1 - i];
+      if (!booking) return;
+      const btn = document.createElement('button');
+      btn.className = 'cancel-btn';
+      btn.textContent = 'Cancel booking';
+      btn.style.cssText = 'margin-top:10px;background:#7a1f3d;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;';
+      btn.onclick = function () { cancelBooking(booking); };
+      card.appendChild(btn);
+    });
+  }
+
+  // Run the button code every time My Bookings is drawn
+  const originalRender = renderBookings;
+  renderBookings = function () {
+    originalRender();
+    addCancelButtons();
+  };
+})();
+</script>
+</body>
+</html>
