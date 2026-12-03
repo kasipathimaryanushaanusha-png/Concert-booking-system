@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ConcertBook</title>
 <style>
-  /* ---------- theme colours (changed by the profile theme picker) ---------- */
   :root {
     --bg: #0b0716;
     --panel: #140c24;
@@ -27,7 +26,7 @@
   }
   .hidden { display: none !important; }
 
-  /* ---------- login / sign-up screen ---------- */
+  /* ---------- login / sign-up ---------- */
   .auth-wrap {
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -37,7 +36,7 @@
       var(--bg);
   }
   .auth-card {
-    width: 100%; max-width: 380px;
+    width: 100%; max-width: 380px; max-height: 96vh; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
     padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
   }
@@ -64,10 +63,20 @@
   .auth-card form input:focus { border-color: var(--accent); }
   .auth-card form button.primary { width: 100%; margin-top: 18px; padding: 13px; font-size: 16px; }
 
+  .role-title { font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  .auth-card form .role-pick { display: flex; gap: 8px; }
+  .auth-card form .role-opt {
+    flex: 1; display: flex; align-items: center; gap: 8px; margin: 0;
+    background: var(--bg); border: 1px solid var(--line2); border-radius: 10px;
+    padding: 11px; cursor: pointer; color: #fff; font-size: 14px;
+  }
+  .auth-card form .role-opt:has(input:checked) { border-color: var(--accent); background: var(--line); }
+  .auth-card form .role-opt input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; padding: 0; }
+
   .auth-msg { min-height: 18px; margin-top: 12px; font-size: 13px; color: #fca5a5; text-align: center; }
   .auth-msg.ok { color: #86efac; }
 
-  /* ---------- layout: sidebar + main ---------- */
+  /* ---------- layout ---------- */
   .app { display: flex; min-height: 100vh; }
   aside {
     width: 210px; flex-shrink: 0;
@@ -80,6 +89,10 @@
   .logo .ticket { font-size: 34px; }
   .logo h2 { margin: 4px 0 2px; font-size: 20px; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
   .logo p { margin: 0; font-size: 12px; color: var(--muted); }
+  .role-badge {
+    display: inline-block; margin-top: 8px; font-size: 11px; font-weight: bold;
+    padding: 3px 10px; border-radius: 20px; background: var(--line2); color: #fff; letter-spacing: .5px;
+  }
 
   .nav { display: flex; flex-direction: column; gap: 6px; }
   .nav button {
@@ -96,7 +109,6 @@
 
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-  /* ---------- top bar ---------- */
   .topbar {
     display: flex; align-items: center; gap: 14px;
     padding: 16px 22px; border-bottom: 1px solid var(--line);
@@ -133,7 +145,7 @@
   }
   button.ghost:hover { background: var(--line); }
 
-  /* ---------- hero banner ---------- */
+  /* ---------- hero ---------- */
   .hero {
     border-radius: 18px; padding: 40px 36px; margin-bottom: 26px;
     background:
@@ -144,8 +156,15 @@
   }
   .hero h1 { margin: 0 0 8px; font-size: 34px; font-style: italic; }
   .hero p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+  .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-stat {
+    background: rgba(0,0,0,.35); border: 1px solid var(--line2); border-radius: 12px;
+    padding: 10px 16px; min-width: 110px;
+  }
+  .hero-stat small { display: block; color: var(--muted); font-size: 12px; }
+  .hero-stat b { font-size: 20px; }
 
-  /* ---------- genre chips ---------- */
+  /* ---------- chips ---------- */
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
   .chip {
     background: var(--panel); color: var(--muted); border: 1px solid var(--line2);
@@ -153,12 +172,11 @@
   }
   .chip.active { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #fff; border-color: transparent; }
 
-  /* ---------- section heading ---------- */
-  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
   .section-head h3 { margin: 0; font-size: 20px; }
   .section-head a { color: var(--accent); font-size: 14px; cursor: pointer; text-decoration: none; }
 
-  /* ---------- poster layers: illustration, photo, shade ---------- */
+  /* ---------- poster layers ---------- */
   .art, .poster-img, .poster-shade {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   }
@@ -183,7 +201,12 @@
     width: 34px; height: 34px; border-radius: 50%; border: 0;
     background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer;
   }
-  .poster .heart.on { color: #f472b6; }
+.poster .on { color: #f472b6; }
+  .poster .soldout-tag {
+    position: absolute; top: 10px; left: 10px; z-index: 3;
+    background: #b91c1c; color: #fff; font-size: 11px; font-weight: bold;
+    padding: 4px 8px; border-radius: 8px;
+  }
   .card-body { padding: 14px; position: relative; }
   .date-badge {
     position: absolute; top: -26px; left: 14px;
@@ -196,6 +219,10 @@
   .card h4 { margin: 14px 0 6px; font-size: 16px; }
   .card .loc { font-size: 13px; color: var(--muted); }
   .card .price { margin-top: 10px; font-size: 14px; color: #fff; font-weight: bold; }
+  .card .cap { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .card .cap.out { color: #fca5a5; font-weight: bold; }
+  .bar { height: 6px; background: var(--line2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
   .empty { text-align: center; color: var(--muted); padding: 40px 0; grid-column: 1 / -1; }
 
   /* ---------- seat page ---------- */
@@ -229,7 +256,7 @@
   #picks { font-size: 12px; color: var(--muted); word-break: break-word; }
   .bottombar .primary { margin-left: auto; }
 
-  /* ---------- panels: summary, payment, confirm, bookings, profile ---------- */
+  /* ---------- panels ---------- */
   .panel {
     background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
     padding: 22px; max-width: 620px; margin: 0 auto;
@@ -243,7 +270,7 @@
   .row.total { font-weight: bold; font-size: 17px; border-bottom: 0; }
   .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 
-  /* ---------- payment methods ---------- */
+  /* ---------- payment ---------- */
   .pay-title { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
   .pay-option {
     display: flex; align-items: center; gap: 12px;
@@ -261,6 +288,7 @@
   .pay-total b { font-size: 20px; }
   .pay-btn { width: 100%; margin-top: 14px; padding: 15px; font-size: 16px; }
 
+  /* ---------- bookings ---------- */
   .booking-item {
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 16px; margin-bottom: 14px; max-width: 620px; margin-left: auto; margin-right: auto;
@@ -269,15 +297,19 @@
   .booking-item .meta { font-size: 13px; color: var(--muted); line-height: 1.6; }
   .booking-item .id { font-size: 12px; color: var(--accent); letter-spacing: 1px; }
 
-  /* ---------- profile form and theme picker ---------- */
+  /* ---------- forms (profile + create event) ---------- */
   .form { max-width: 620px; margin: 0 auto; }
   .form label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
-  .form input {
+  .form input, .form select {
     width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
-    padding: 11px 12px; color: #fff; font-size: 15px; outline: none;
+    padding: 11px 12px; color: #fff; font-size: 15px; outline: none; font-family: inherit;
   }
+  .form select option { background: var(--panel); }
   .form input:disabled { opacity: .6; cursor: not-allowed; }
-  .form input:focus { border-color: var(--accent); }
+  .form input:focus, .form select:focus { border-color: var(--accent); }
+  .create-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .create-grid .full { grid-column: 1 / -1; }
+  .hint-small { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
   .theme-title { font-size: 13px; color: var(--muted); margin: 22px 0 10px; }
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
@@ -307,12 +339,29 @@
     .sidebar-foot { display: none; }
     .hero h1 { font-size: 26px; }
     .bottombar .primary { width: 100%; margin-left: 0; }
+    .create-grid { grid-template-columns: 1fr; }
+    .create-grid .full { grid-column: auto; }
   }
+.dots-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(0,0,0,0.6); color: #fff; font-size: 20px;
+  cursor: pointer; line-height: 1; padding: 0 0 4px 0;
+}
+.dots-menu {
+  position: absolute; top: 40px; right: 0; min-width: 120px; z-index: 10;
+  background: #1e1b4b; border: 1px solid #3b2766; border-radius: 10px;
+  padding: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+.dots-menu button {
+  width: 100%; text-align: left; background: none; border: none;
+  color: #f87171; padding: 8px 10px; cursor: pointer; font-size: 14px; border-radius: 6px;
+}
+.dots-menu button:hover { background: rgba(255,255,255,0.08); }
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN / SIGN UP (shown every time the page opens) ============ -->
+<!-- ============ LOGIN / SIGN UP ============ -->
 <div id="authScreen" class="auth-wrap">
   <div class="auth-card">
     <div class="auth-logo">
@@ -343,6 +392,13 @@
       <input id="sPass" type="password" placeholder="Create a password" required>
       <label for="sPass2">Confirm password</label>
       <input id="sPass2" type="password" placeholder="Type it again" required>
+
+      <div class="role-title">I want to</div>
+      <div class="role-pick">
+        <label class="role-opt"><input type="radio" name="role" value="user" checked> 🎧 Book tickets</label>
+        <label class="role-opt"><input type="radio" name="role" value="organiser"> 🎤 Host events</label>
+      </div>
+
       <button class="primary" type="submit">Create account</button>
     </form>
 
@@ -350,19 +406,20 @@
   </div>
 </div>
 
-<!-- ============ MAIN APP (shown only after login) ============ -->
+<!-- ============ MAIN APP ============ -->
 <div id="appShell" class="app" style="display:none">
 
-  <!-- ============ SIDEBAR ============ -->
   <aside>
     <div class="logo">
       <div class="ticket">🎫</div>
       <h2>ConcertBook</h2>
       <p>Live the Music ♫</p>
+      <span id="roleBadge" class="role-badge">USER</span>
     </div>
 
     <nav class="nav">
       <button id="nav-home" class="active" onclick="navTo('home')">🏠 Home</button>
+      <button id="nav-create" onclick="navTo('create')">➕ Create Event</button>
       <button id="nav-book" onclick="navTo('bookings')">🎟️ My Bookings</button>
       <button id="nav-fav" onclick="navTo('favorites')">♥ Favorites</button>
       <button id="nav-prof" onclick="navTo('profile')">👤 Profile</button>
@@ -373,7 +430,6 @@
   </aside>
 
   <main>
-    <!-- ============ TOP BAR ============ -->
     <div class="topbar">
       <input id="search" class="search" type="text" placeholder="Search concerts, artists, or locations..." oninput="applyFilters()">
       <button class="icon-btn" title="Notifications" onclick="note('No new notifications')">🔔</button>
@@ -386,27 +442,78 @@
       <section id="home" class="view active">
         <div class="hero">
           <div>
-            <h1>Book Your<br>Favourite Concert!</h1>
-            <p>Feel the Beat • Live the Moment</p>
-            <button class="primary" onclick="document.getElementById('upcoming').scrollIntoView({behavior:'smooth'})">Explore Events →</button>
+            <h1 id="heroTitle">Book Your<br>Favourite Concert!</h1>
+            <p id="heroSub">Feel the Beat • Live the Moment</p>
+            <div id="heroBtns"></div>
           </div>
+          <div class="hero-stats" id="heroStats"></div>
         </div>
 
         <div class="chips" id="chips"></div>
 
         <div class="section-head" id="upcoming">
-          <h3>⭐ Upcoming Concerts</h3>
-          <a onclick="navTo('home')">View All →</a>
+          <h3 id="gridTitle">⭐ Upcoming Concerts</h3>
+          <a onclick="navTo('home')">Refresh →</a>
         </div>
 
         <div class="cards" id="cards"></div>
       </section>
 
+      <!-- ============ CREATE EVENT (organisers) ============ -->
+      <section id="create" class="view">
+        <div class="panel">
+          <h2>🎤 Create an Event</h2>
+          <form class="form" onsubmit="doCreateEvent(event)">
+            <label for="evName">Event name</label>
+            <input id="evName" type="text" placeholder="e.g. Sunset Acoustic Night" required>
+
+            <div class="create-grid">
+              <div>
+                <label for="evGenre">Genre</label>
+                <select id="evGenre" required></select>
+              </div>
+              <div>
+                <label for="evCity">City</label>
+                <input id="evCity" type="text" placeholder="e.g. Mumbai" required>
+              </div>
+              <div class="full">
+                <label for="evVenue">Venue</label>
+                <input id="evVenue" type="text" placeholder="e.g. Grand Hall" required>
+              </div>
+              <div>
+                <label for="evDate">Date</label>
+                <input id="evDate" type="date" required>
+              </div>
+              <div>
+                <label for="evTime">Time</label>
+                <input id="evTime" type="text" placeholder="e.g. 7:00 PM" required>
+              </div>
+              <div>
+                <label for="evPrice">Starting price (₹)</label>
+                <input id="evPrice" type="number" min="0" step="50" placeholder="e.g. 2500" required>
+              </div>
+              <div>
+                <label for="evCapacity">Capacity (total tickets)</label>
+                <input id="evCapacity" type="number" min="1" max="5000" placeholder="e.g. 500" required>
+              </div>
+              <div class="full">
+                <label for="evImg">Poster image URL (optional)</label>
+                <input id="evImg" type="url" placeholder="https://... (leave empty to use a genre illustration)">
+                <div class="hint-small">If empty, a colourful illustration for the genre is used.</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="ghost" onclick="navTo('home')">Cancel</button>
+              <button type="submit" class="primary">Publish Event</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       <!-- ============ MY BOOKINGS ============ -->
       <section id="bookings" class="view">
-        <div class="section-head">
-          <h3>🎟️ My Bookings</h3>
-        </div>
+        <div class="section-head"><h3>🎟️ My Bookings</h3></div>
         <div id="bookingList"></div>
       </section>
 
@@ -419,6 +526,8 @@
             <input id="pName" type="text" placeholder="Your name">
             <label for="pEmail">Email (cannot be changed)</label>
             <input id="pEmail" type="email" disabled>
+            <label for="pRole">Account type (cannot be changed)</label>
+            <input id="pRole" type="text" disabled>
             <label for="pPhone">Phone</label>
             <input id="pPhone" type="tel" placeholder="+91 98765 43210">
 
@@ -444,21 +553,20 @@
         </div>
 
         <div class="legend" id="legend"></div>
-        <div class="hint">Tap a seat to select it. Tap again to remove it. Up to 10 seats.</div>
+        <div class="hint" id="seatHint">Tap a seat to select it. Tap again to remove it.</div>
 
         <div class="zoombar">
           <button class="ghost" onclick="setZoom(zoom * 1.3)">Zoom +</button>
           <button class="ghost" onclick="setZoom(zoom / 1.3)">Zoom -</button>
           <button class="ghost" onclick="clearSeats()">Clear</button>
         </div>
-
         <div class="mapbox">
           <svg id="seatmap" viewBox="-460 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-
         <div class="bottombar">
           <div class="stat"><small>Selected seats</small><b id="selCount">0</b></div>
           <div class="stat"><small>Total</small><b id="selTotal">₹0</b></div>
+          <div class="stat"><small>Seats left</small><b id="seatsLeft">0</b></div>
           <div class="stat grow"><small>Your seats</small><div id="picks">No seats selected yet</div></div>
           <button class="primary" onclick="goSummary()">Proceed to Payment</button>
         </div>
@@ -484,22 +592,18 @@
         </div>
       </section>
 
-      <!-- ============ PAYMENT METHOD ============ -->
+      <!-- ============ PAYMENT ============ -->
       <section id="payment" class="view">
         <div class="panel">
           <h2>Choose Payment Method</h2>
           <div class="pay-title">Select how you want to pay</div>
-
           <div id="payOptions"></div>
-
           <div class="pay-total">
             <span>Total Amount</span>
             <b id="payTotal">₹0</b>
           </div>
-
           <button class="primary pay-btn" onclick="payNow()">🔒 Pay Securely</button>
           <div class="secure">Your payment is 100% secure</div>
-
           <div class="actions">
             <button class="ghost" onclick="show('summary')">← Back to summary</button>
           </div>
@@ -532,15 +636,15 @@ const MAX_SEATS = 10;
 const FEE       = 180;
 const GST_RATE  = 0.18;
 
-// ---------- accounts (saved in this browser) ----------
-// Users are stored in the browser's localStorage. This is for demo use only.
-// A real site must check passwords on a server.
+// ---------- storage keys ----------
 function getUsers()      { return JSON.parse(localStorage.getItem('cb_users') || '[]'); }
 function saveUsers(list) { localStorage.setItem('cb_users', JSON.stringify(list)); }
+function getEvents()     { return JSON.parse(localStorage.getItem('cb_events') || 'null') || seedEvents(); }
+function saveEvents(list){ localStorage.setItem('cb_events', JSON.stringify(list)); }
 
 let currentUser = null;
+let currentEvents = [];
 
-// Saves the logged-in user's changes (favourites, bookings, profile, theme)
 function persistUser() {
   if (!currentUser) return;
   const list = getUsers();
@@ -550,6 +654,8 @@ function persistUser() {
 }
 
 function $(id) { return document.getElementById(id); }
+function isOrg() { return !!currentUser && currentUser.role === 'organiser'; }
+function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
 
 function setAuthMsg(text, ok) {
   const el = $('authMsg');
@@ -584,6 +690,7 @@ function doSignup(e) {
   const email = $('sEmail').value.trim().toLowerCase();
   const pw    = $('sPass').value;
   const pw2   = $('sPass2').value;
+  const role  = document.querySelector('input[name="role"]:checked').value;
 
   if (!name) { setAuthMsg('Please enter your name.'); return; }
   if (!/^\S+@\S+\.\S+$/.test(email)) { setAuthMsg('Please enter a valid email.'); return; }
@@ -596,18 +703,20 @@ function doSignup(e) {
     return;
   }
 
-  const user = { name, email, password: pw, phone: '', theme: 'midnight', favs: [], bookings: [] };
+  const user = { name, email, password: pw, role, phone: '', theme: 'midnight', favs: [], bookings: [] };
   users.push(user);
   saveUsers(users);
   setAuthMsg('Account created!', true);
   loginAs(user);
 }
 
-// Opens the home page for a logged-in user
 function loginAs(user) {
+  if (!user.role) user.role = 'user';           // accounts made before roles existed
   currentUser = user;
+  currentEvents = getEvents();
   applyTheme(user.theme || 'midnight');
   updateAvatar();
+  applyRoleUI();
   $('authScreen').style.display = 'none';
   $('appShell').style.display = 'flex';
   navTo('home');
@@ -628,7 +737,28 @@ function logout() {
   showAuth();
 }
 
-// ---------- event themes (profile picks one; colours apply across the site) ----------
+// Shows/hides buttons and text depending on user or organiser
+function applyRoleUI() {
+  const org = isOrg();
+  $('roleBadge').textContent = org ? 'ORGANISER' : 'USER';
+  $('nav-create').classList.toggle('hidden', !org);
+  $('nav-book').classList.toggle('hidden', org);
+  $('nav-fav').classList.toggle('hidden', org);
+  $('pRole').value = org ? 'Organiser' : 'User';
+  $('gridTitle').textContent = org ? '🎪 My Events' : '⭐ Upcoming Concerts';
+
+  $('heroTitle').innerHTML = org ? 'Host Your<br>Next Big Event!' : 'Book Your<br>Favourite Concert!';
+  $('heroSub').textContent = org ? 'Create events • Set capacity • Track ticket sales' : 'Feel the Beat • Live the Moment';
+  $('heroBtns').innerHTML = org
+    ? `<button class="primary" onclick="navTo('create')">+ Create Event</button>`
+    : `<button class="primary" onclick="document.getElementById('upcoming').scrollIntoView({behavior:'smooth'})">Explore Events →</button>`;
+
+  // genre dropdown on the create form
+  $('evGenre').innerHTML = GENRES.filter(g => g !== 'All')
+    .map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+// ---------- themes ----------
 const THEMES = {
   midnight: { name: 'Midnight', bg: '#0b0716', panel: '#140c24', line: '#2a1a4d', line2: '#3b2766', accent: '#a855f7', accent2: '#db2777', muted: '#b9a6e6' },
   neon:     { name: 'Neon',     bg: '#05060f', panel: '#0c1224', line: '#1e3a5f', line2: '#27507f', accent: '#22d3ee', accent2: '#ec4899', muted: '#9fc5e8' },
@@ -668,7 +798,7 @@ function pickTheme(key) {
   if (currentUser) { currentUser.theme = key; persistUser(); }
 }
 
-// ---------- payment methods (shown on the payment page) ----------
+// ---------- payment methods ----------
 const PAY_METHODS = [
   { id: 'upi',    icon: '📱', title: 'UPI',                 sub: 'Pay with GPay, PhonePe, Paytm or any UPI app' },
   { id: 'card',   icon: '💳', title: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay' },
@@ -677,25 +807,39 @@ const PAY_METHODS = [
 ];
 let selectedPay = 'upi';
 
-// ---------- concerts (edit or add events here) ----------
-// mon/day   = date badge on the card
-// grad      = the two colours of the fallback background
-// motif     = the illustration shown if the photo is missing:
-//             mic, star, bolt, boombox, notes, spot, guitar, dj, piano, pulse, sitar
-// img       = photo inside the images folder, e.g. 'images/arijit-delhi.jpg'.
-//             The file must sit in an 'images' folder next to concertbook.html.
-// fromPrice = starting price shown on the card
-let CONCERTS = [
-  { id: 1,  name: 'Arijit Singh Live in Delhi', genre: 'Bollywood',  city: 'Delhi',     mon: 'MAR', day: '27', date: '27 Mar 2027', time: '6:00 PM',  venue: 'Jawaharlal Nehru Stadium', fromPrice: 3000, grad: ['#4f46e5','#1e1b4b'], motif: 'mic',     img: 'images/arijit-delhi.jpg' },
-  { id: 2,  name: 'Sunburn Pop Night',          genre: 'Pop',        city: 'Mumbai',    mon: 'APR', day: '10', date: '10 Apr 2027', time: '7:00 PM',  venue: 'NSCI Dome',                fromPrice: 4000, grad: ['#ec4899','#7c3aed'], motif: 'star',    img: 'images/sunburn-pop.jpg' },
-  { id: 6,  name: 'Bollywood Night Show',       genre: 'Bollywood',  city: 'Mumbai',    mon: 'JUN', day: '12', date: '12 Jun 2027', time: '7:00 PM',  venue: 'Grand Hall',               fromPrice: 2800, grad: ['#f43f5e','#7e22ce'], motif: 'spot',    img: 'images/bollywood-night.jpg' },
-  { id: 7,  name: 'Rock The Night',             genre: 'Rock',       city: 'Bengaluru', mon: 'JUN', day: '25', date: '25 Jun 2027', time: '8:00 PM',  venue: 'Open Air Amphitheatre',    fromPrice: 2200, grad: ['#b91c1c','#111827'], motif: 'guitar',  img: 'images/rock-the-night.jpg' },
-  { id: 9,  name: 'A.R. Rahman Live',           genre: 'Bollywood',  city: 'Chennai',   mon: 'JUL', day: '18', date: '18 Jul 2027', time: '6:30 PM',  venue: 'Indoor Stadium',           fromPrice: 4500, grad: ['#06b6d4','#312e81'], motif: 'piano',   img: 'images/ar-rahman.jpg' },
-  { id: 10, name: 'Electric Pulse',             genre: 'Electronic', city: 'Goa',       mon: 'AUG', day: '01', date: '01 Aug 2027', time: '9:00 PM',  venue: 'Beach Arena',              fromPrice: 2500, grad: ['#22d3ee','#701a75'], motif: 'pulse',   img: 'images/electric-pulse.jpg' },
-];
+// ---------- starter events (used the first time the site opens) ----------
+const GENRES = ['All', 'Electronic', 'Classical', 'Hip-Hop', 'Rock', 'Pop', 'Bollywood'];
 
-// Genre chips, in the order you want them to appear
-const GENRES = ['Electronic', 'Classical', 'Hip-Hop', 'Rock', 'Pop', 'Bollywood', 'All'];
+// Colours and illustration used for each genre when a poster photo is not given
+const GENRE_LOOK = {
+  Electronic: { grad: ['#22d3ee', '#701a75'], motif: 'pulse' },
+  Classical:  { grad: ['#b45309', '#1c1917'], motif: 'piano' },
+  'Hip-Hop':  { grad: ['#eab308', '#111827'], motif: 'boombox' },
+  Rock:       { grad: ['#b91c1c', '#111827'], motif: 'guitar' },
+  Pop:        { grad: ['#ec4899', '#7c3aed'], motif: 'star' },
+  Bollywood:  { grad: ['#4f46e5', '#1e1b4b'], motif: 'mic' }
+};
+
+function seedEvents() {
+  const base = [
+    { id: 1,  name: 'Arijit Singh Live in Delhi', genre: 'Bollywood', city: 'Delhi',     mon: 'MAR', day: '27', date: '27 Mar 2027', time: '6:00 PM', venue: 'Jawaharlal Nehru Stadium', fromPrice: 3000, capacity: 800, img: 'images/arijit-delhi.jpg' },
+    { id: 2,  name: 'Sunburn Pop Night', genre: 'Pop', city: 'Mumbai', mon: 'APR', day: '10', date: '10 Apr 2027', time: '7:00 PM', venue: 'NSCI Dome', fromPrice: 4000, capacity: 600, img: 'images/sunburn-pop.jpg' },
+    { id: 6,  name: 'Bollywood Night Show', genre: 'Bollywood', city: 'Mumbai', mon: 'JUN', day: '12', date: '12 Jun 2027', time: '7:00 PM', venue: 'Grand Hall', fromPrice: 2800, capacity: 400, img: 'images/bollywood-night.jpg' },
+    { id: 7,  name: 'Rock The Night', genre: 'Rock', city: 'Bengaluru', mon: 'JUN', day: '25', date: '25 Jun 2027', time: '8:00 PM', venue: 'Open Air Amphitheatre', fromPrice: 2200, capacity: 700, img: 'images/rock-the-night.jpg' },
+    { id: 9,  name: 'A.R. Rahman Live', genre: 'Bollywood', city: 'Chennai', mon: 'JUL', day: '18', date: '18 Jul 2027', time: '6:30 PM', venue: 'Indoor Stadium', fromPrice: 4500, capacity: 500, img: 'images/ar-rahman.jpg' },
+    { id: 10, name: 'Electric Pulse', genre: 'Electronic', city: 'Goa', mon: 'AUG', day: '01', date: '01 Aug 2027', time: '9:00 PM', venue: 'Beach Arena', fromPrice: 2500, capacity: 900, img: 'images/electric-pulse.jpg' }
+  ];
+  const events = base.map(e => ({
+    ...e,
+    time: e.time,
+    grad: GENRE_LOOK[e.genre].grad,
+    motif: GENRE_LOOK[e.genre].motif,
+    owner: null,              // starter events belong to nobody
+    bookedSeats: []
+  }));
+  saveEvents(events);
+  return events;
+}
 
 // ---------- illustrations (used when a photo is missing) ----------
 const PIANO_KEYS = [0,1,2,3,4,5].map(i => `<rect x="${124 + i * 28}" y="112" width="14" height="40" fill="#111"/>`).join('');
@@ -706,21 +850,11 @@ const MOTIFS = {
         <line x1="200" y1="162" x2="200" y2="196" stroke="#fff" stroke-width="6"/>
         <line x1="172" y1="198" x2="228" y2="198" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
   star: `<polygon points="200,58 216,102 262,102 225,128 239,172 200,146 161,172 175,128 138,102 184,102" fill="#fff"/>`,
-  bolt: `<polygon points="222,46 168,134 202,134 180,204 244,112 208,112 232,46" fill="#fff"/>`,
   boombox: `<rect x="110" y="88" width="180" height="90" rx="12" fill="#111" stroke="#fff" stroke-width="4"/>
             <circle cx="150" cy="133" r="26" fill="#222" stroke="#fff" stroke-width="3"/>
             <circle cx="250" cy="133" r="26" fill="#222" stroke="#fff" stroke-width="3"/>
             <circle cx="150" cy="133" r="9" fill="#fff"/>
             <circle cx="250" cy="133" r="9" fill="#fff"/>`,
-  notes: `<g stroke="#fff" stroke-width="2" opacity=".7">
-            <line x1="110" y1="96" x2="290" y2="96"/><line x1="110" y1="112" x2="290" y2="112"/>
-            <line x1="110" y1="128" x2="290" y2="128"/><line x1="110" y1="144" x2="290" y2="144"/>
-            <line x1="110" y1="160" x2="290" y2="160"/>
-          </g>
-          <ellipse cx="150" cy="150" rx="11" ry="8" fill="#fff" transform="rotate(-20 150 150)"/>
-          <rect x="159" y="92" width="4" height="58" fill="#fff"/>
-          <ellipse cx="218" cy="128" rx="11" ry="8" fill="#fff" transform="rotate(-20 218 128)"/>
-          <rect x="227" y="70" width="4" height="58" fill="#fff"/>`,
   spot: `<polygon points="200,40 150,200 250,200" fill="#fff" opacity=".35"/>
          <circle cx="200" cy="40" r="14" fill="#fff"/>
          <circle cx="200" cy="40" r="6" fill="#111"/>`,
@@ -729,22 +863,13 @@ const MOTIFS = {
            <circle cx="182" cy="160" r="36" fill="#fff"/>
            <circle cx="222" cy="182" r="30" fill="#fff"/>
            <circle cx="182" cy="160" r="10" fill="#111"/>`,
-  dj: `<circle cx="200" cy="130" r="64" fill="#111" stroke="#fff" stroke-width="4"/>
-       <circle cx="200" cy="130" r="18" fill="#fff"/>
-       <line x1="282" y1="60" x2="222" y2="112" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-       <circle cx="282" cy="60" r="8" fill="#fff"/>`,
   piano: `<rect x="108" y="112" width="184" height="72" rx="6" fill="#fff"/>
           <rect x="108" y="112" width="184" height="12" fill="#111"/>
           ${PIANO_KEYS}`,
   pulse: `<circle cx="200" cy="120" r="28" fill="none" stroke="#fff" stroke-width="5"/>
           <circle cx="200" cy="120" r="56" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
           <circle cx="200" cy="120" r="84" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>
-          <circle cx="200" cy="120" r="10" fill="#fff"/>`,
-  sitar: `<rect x="193" y="28" width="14" height="150" fill="#fff"/>
-          <circle cx="200" cy="184" r="28" fill="#fff"/>
-          <circle cx="200" cy="150" r="12" fill="#fff"/>
-          <line x1="150" y1="60" x2="250" y2="60" stroke="#fff" stroke-width="2"/>
-          <line x1="150" y1="70" x2="250" y2="70" stroke="#fff" stroke-width="2"/>`
+          <circle cx="200" cy="120" r="10" fill="#fff"/>`
 };
 
 const BEAMS = `<polygon points="200,0 60,240 140,240" fill="#fff" opacity=".08"/>
@@ -762,8 +887,6 @@ function illustrationUrl(c) {
   return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}') center/cover no-repeat`;
 }
 
-// Poster contents: illustration underneath, photo on top (if found), then a shade for readable text.
-// If a photo file is missing, the photo is removed and the illustration shows instead.
 function posterInner(c) {
   const photo = c.img
     ? `<img class="poster-img" src="${c.img}" alt="${c.name}" onerror="this.remove()">`
@@ -784,6 +907,11 @@ const seatById = {};
 
 function isFav(id) { return !!currentUser && currentUser.favs.includes(id); }
 
+// Seats still free for an event (capacity minus tickets already sold)
+function seatsLeft(ev) {
+  return Math.max(0, ev.capacity - ev.bookedSeats.length);
+}
+
 // ---------- seat map settings ----------
 const CX = 500, CY = 110;
 const SEAT = 26;
@@ -791,10 +919,6 @@ const PITCH = 32;
 const NUM_SIZE = 14;
 const LETTER_SIZE = 20;
 
-// rIn/rOut = inner and outer radius of each band
-// from/to  = angle span in degrees (0 = straight down, negative = left, positive = right)
-// letters  = one letter per row, inside row first. Rows run A to P across the whole map.
-// txt      = seat number colour (dark on light seats, white on dark seats)
 const SECTIONS = [
   { code: 'VVIP', name: 'VVIP',           color: '#1e9e4a', txt: '#ffffff', price: 12000, rIn: 240, rOut: 312, from: -50, to: 50,  letters: 'AB' },
   { code: 'VIP',  name: 'VIP',            color: '#d9412b', txt: '#ffffff', price: 9000,  rIn: 330, rOut: 402, from: -58, to: 58,  letters: 'CD' },
@@ -806,7 +930,7 @@ const SECTIONS = [
 ];
 
 // ---------- navigation ----------
-const VIEWS = ['home', 'seats', 'summary', 'payment', 'confirm', 'bookings', 'profile'];
+const VIEWS = ['home', 'create', 'seats', 'summary', 'payment', 'confirm', 'bookings', 'profile'];
 
 function show(view) {
   VIEWS.forEach(v => $(v).classList.toggle('active', v === view));
@@ -820,6 +944,8 @@ function setActiveNav(id) {
 
 function navTo(where) {
   if (!currentUser) { showAuth(); return; }
+  currentEvents = getEvents();
+
   if (where === 'favorites') {
     showFavsOnly = true;
     setActiveNav('nav-fav');
@@ -835,6 +961,12 @@ function navTo(where) {
     setActiveNav('nav-prof');
     loadProfileForm();
     show('profile');
+  } else if (where === 'create') {
+    if (!isOrg()) { note('Only organiser accounts can create events'); return; }
+    showFavsOnly = false;
+    setActiveNav('nav-create');
+    $('evGenre').value = 'Pop';
+    show('create');
   } else { // home
     showFavsOnly = false;
     setActiveNav('nav-home');
@@ -856,6 +988,7 @@ function loadProfileForm() {
   $('pName').value = currentUser.name;
   $('pEmail').value = currentUser.email;
   $('pPhone').value = currentUser.phone;
+  $('pRole').value = isOrg() ? 'Organiser' : 'User';
   renderThemes();
 }
 
@@ -870,6 +1003,53 @@ function saveProfile() {
 function updateAvatar() {
   const letter = currentUser && currentUser.name ? currentUser.name[0].toUpperCase() : '?';
   $('avatar').textContent = letter;
+}
+
+// ---------- create event (organisers) ----------
+function doCreateEvent(e) {
+  e.preventDefault();
+  if (!isOrg()) return;
+
+  const name     = $('evName').value.trim();
+  const genre    = $('evGenre').value;
+  const city     = $('evCity').value.trim();
+  const venue    = $('evVenue').value.trim();
+  const dateVal  = $('evDate').value;
+  const time     = $('evTime').value.trim();
+  const price    = Number($('evPrice').value);
+  const capacity = Math.floor(Number($('evCapacity').value));
+  const img      = $('evImg').value.trim();
+
+  if (!dateVal) { note('Please pick a date'); return; }
+  if (price < 0) { note('Price cannot be negative'); return; }
+  if (capacity < 1) { note('Capacity must be at least 1'); return; }
+
+  const d = new Date(dateVal + 'T00:00:00');
+  const look = GENRE_LOOK[genre] || GENRE_LOOK.Pop;
+
+  const ev = {
+    id: Date.now(),
+    name, genre, city, venue, time,
+    mon: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+    day: String(d.getDate()).padStart(2, '0'),
+    date: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    fromPrice: price,
+    capacity,
+    grad: look.grad,
+    motif: look.motif,
+    img: img || '',
+    owner: currentUser.email,
+    organiser: currentUser.name,
+    bookedSeats: []
+  };
+
+  const list = getEvents();
+  list.push(ev);
+  saveEvents(list);
+
+  e.target.reset();
+  note('Event published!');
+  navTo('home');
 }
 
 // ---------- my bookings ----------
@@ -889,7 +1069,7 @@ function renderBookings() {
         ${b.venue}<br>
         Seats: ${b.seats}<br>
         Paid by: ${b.payMethod}<br>
-        Total paid: ₹${b.total.toLocaleString('en-IN')}
+        Total paid: ${inr(b.total)}
       </div>
     </div>`).join('');
 }
@@ -907,9 +1087,31 @@ function setGenre(g) {
   applyFilters();
 }
 
+function renderHeroStats(all, mine) {
+  const sold = all.reduce((s, e) => s + e.bookedSeats.length, 0);
+  const cap  = all.reduce((s, e) => s + e.capacity, 0);
+  if (isOrg()) {
+    const mySold = mine.reduce((s, e) => s + e.bookedSeats.length, 0);
+    const myCap  = mine.reduce((s, e) => s + e.capacity, 0);
+    $('heroStats').innerHTML = `
+      <div class="hero-stat"><small>My events</small><b>${mine.length}</b></div>
+      <div class="hero-stat"><small>Tickets sold</small><b>${mySold}/${myCap}</b></div>`;
+  } else {
+    $('heroStats').innerHTML = `
+      <div class="hero-stat"><small>Events</small><b>${all.length}</b></div>
+      <div class="hero-stat"><small>Seats left</small><b>${cap - sold}</b></div>`;
+  }
+}
+
 function applyFilters() {
+  currentEvents = getEvents();
   const q = $('search').value.trim().toLowerCase();
-  const list = CONCERTS.filter(c => {
+
+  // Organisers see only their own events; users see everything
+  const mine = currentEvents.filter(c => isOrg() ? c.owner === currentUser.email : true);
+  renderHeroStats(currentEvents, currentEvents.filter(c => c.owner === currentUser.email));
+
+  const list = mine.filter(c => {
     if (showFavsOnly && !isFav(c.id)) return false;
     if (currentGenre !== 'All' && c.genre !== currentGenre) return false;
     if (q && !(`${c.name} ${c.city} ${c.venue} ${c.genre}`.toLowerCase().includes(q))) return false;
@@ -917,40 +1119,68 @@ function applyFilters() {
   });
   renderCards(list);
 }
-async function deleteConcert(id) {
-  if (!confirm('Delete this concert?')) return;
-  try {
-    const res = await fetch(`/api/concerts/${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const i = CONCERTS.findIndex(c => c.id === id);
-    if (i !== -1) CONCERTS.splice(i, 1);
-    applyFilters();
-  } catch (err) {
-    alert('Could not delete: ' + err.message);
-  }
+
+function toggleMenu(id) {
+  document.querySelectorAll('.dots-menu').forEach(m => {
+    if (m.id !== 'menu-' + id) m.style.display = 'none';
+  });
+  const m = document.getElementById('menu-' + id);
+  if (m) m.style.display = m.style.display === 'block' ? 'none' : 'block';
 }
+
+const deletedIds = new Set();
+
+function deleteConcert(id) {
+  if (!confirm('Delete this concert?')) return;
+  deletedIds.add(id);
+  const i = currentEvents.findIndex(c => c.id === id);
+  if (i !== -1) currentEvents.splice(i, 1);
+  applyFilters();
+}
+
 function renderCards(list) {
+  list = list.filter(c => !deletedIds.has(c.id));
   const el = $('cards');
   if (!list.length) {
-    el.innerHTML = `<div class="empty">${showFavsOnly ? 'No favourites yet. Tap ♥ on a concert to save it.' : 'No concerts match your search.'}</div>`;
+    let msg = 'No concerts match your search.';
+    if (showFavsOnly) msg = 'No favourites yet. Tap ♥ on a concert to save it.';
+    if (isOrg() && !currentEvents.some(c => c.owner === currentUser.email)) {
+      msg = 'You have not created any events yet. Tap "+ Create Event" to publish your first one.';
+    }
+    el.innerHTML = `<div class="empty">${msg}</div>`;
     return;
   }
-  el.innerHTML = list.map(c => `
+
+  el.innerHTML = list.map(c => {
+    const left = seatsLeft(c);
+    const soldOut = left === 0;
+    const orgStats = isOrg()
+      ? `<div class="cap">${c.bookedSeats.length} sold · ${c.capacity} capacity</div>`
+      : `<div class="cap ${soldOut ? 'out' : ''}">${soldOut ? 'Sold out' : left + ' seats left'} · ${c.capacity} capacity</div>`;
+
+    return `
     <div class="card" onclick="openConcert(${c.id})">
       <div class="poster">
         ${posterInner(c)}
         <span>${c.name}</span>
-        <button class="heart ${isFav(c.id) ? 'on' : ''}"
-                onclick="event.stopPropagation(); toggleFav(${c.id})">${isFav(c.id) ? '♥' : '♡'}</button>
-                <button class="del-btn" style="position:absolute;top:10px;right:50px;background:rgba(0,0,0,0.6);border:none;border-radius:50%;width:32px;height:32px;color:#fff;cursor:pointer;" onclick="event.stopPropagation(); deleteConcert(${c.id})" title="Delete concert">🗑</button>
+        ${soldOut ? '<div class="soldout-tag">SOLD OUT</div>' : ''}
+        ${isOrg() ? '' : `<button class="heart ${isFav(c.id) ? 'on' : ''}" onclick="event.stopPropagation(); toggleFav(${c.id})">${isFav(c.id) ? '♥' : '♡'}</button>`}
+        <div style="position:absolute;top:10px;right:52px;z-index:5;">
+          <button class="dots-btn" onclick="event.stopPropagation(); toggleMenu(${c.id})" title="More">⋮</button>
+          <div class="dots-menu" id="menu-${c.id}" style="display:none;" onclick="event.stopPropagation();">
+            <button onclick="event.stopPropagation(); deleteConcert(${c.id})">Delete</button>
+          </div>
+        </div>
       </div>
       <div class="card-body">
         <div class="date-badge"><div class="m">${c.mon}</div><div class="d">${c.day}</div></div>
         <h4>${c.name}</h4>
         <div class="loc">📍 ${c.venue}, ${c.city}</div>
-        <div class="price">₹${c.fromPrice.toLocaleString('en-IN')}+</div>
+        <div class="price">${inr(c.fromPrice)}+</div>
+        ${orgStats}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function toggleFav(id) {
@@ -1009,7 +1239,7 @@ function drawMap() {
     const size = SEAT * (isOn ? 1.15 : 1);
     const x = s.x - size / 2;
     const y = s.y - size / 2;
-    const title = `${s.sec.name} - Row ${s.letter}, Seat ${s.seatNo} - ₹${s.sec.price.toLocaleString('en-IN')}${isBooked ? ' (Booked)' : ''}`;
+    const title = `${s.sec.name} - Row ${s.letter}, Seat ${s.seatNo} - ${inr(s.sec.price)}${isBooked ? ' (Booked)' : ''}`;
 
     html +=
       `<g>` +
@@ -1035,7 +1265,7 @@ function buildLegend() {
   for (const s of SECTIONS) {
     if (seen[s.name]) continue;
     seen[s.name] = true;
-    html += `<span><i class="sw" style="background:${s.color}"></i>${s.name} ₹${s.price.toLocaleString('en-IN')}</span>`;
+    html += `<span><i class="sw" style="background:${s.color}"></i>${s.name} ${inr(s.price)}</span>`;
   }
   html += `<span><i class="sw" style="background:#555"></i>Booked</span>`;
   html += `<span><i class="sw" style="background:#ff2d95"></i>Selected</span>`;
@@ -1043,13 +1273,22 @@ function buildLegend() {
 }
 
 function openConcert(id) {
-  currentConcert = CONCERTS.find(c => c.id === id);
+  currentEvents = getEvents();
+  currentConcert = currentEvents.find(c => c.id === id);
+  if (!currentConcert) return;
+
+  if (seatsLeft(currentConcert) === 0 && !isOrg()) {
+    note('This event is sold out');
+    return;
+  }
+
   selected.clear();
   zoom = 1;
   $('seatmap').style.width = '100%';
   $('seatTitle').textContent = currentConcert.name;
   $('seatSub').textContent = `${currentConcert.date} · ${currentConcert.time} · ${currentConcert.venue}`;
   $('seatThumb').innerHTML = posterInner(currentConcert);
+  $('seatHint').textContent = `Tap a seat to select it. Tap again to remove it. You can pick up to ${Math.min(MAX_SEATS, seatsLeft(currentConcert))} seats.`;
   loadBooked();
   show('seats');
   updateBar();
@@ -1063,8 +1302,9 @@ $('seatmap').addEventListener('click', e => {
   if (selected.has(id)) {
     selected.delete(id);
   } else {
-    if (selected.size >= MAX_SEATS) {
-      note(`You can select up to ${MAX_SEATS} seats`);
+    const limit = Math.min(MAX_SEATS, seatsLeft(currentConcert) - selected.size);
+    if (limit <= 0) {
+      note(seatsLeft(currentConcert) === 0 ? 'Sold out' : `You can select up to ${MAX_SEATS} seats`);
       return;
     }
     selected.add(id);
@@ -1089,7 +1329,8 @@ function totals() {
 function updateBar() {
   const t = totals();
   $('selCount').textContent = selected.size;
-  $('selTotal').textContent = '₹' + t.total.toLocaleString('en-IN');
+  $('selTotal').textContent = inr(t.total);
+  $('seatsLeft').textContent = currentConcert ? seatsLeft(currentConcert) : 0;
   $('picks').textContent = selected.size
     ? [...selected].join(', ')
     : 'No seats selected yet';
@@ -1118,17 +1359,17 @@ function goSummary() {
   $('sumDate').textContent  = `${currentConcert.date}, ${currentConcert.time}`;
   $('sumVenue').textContent = currentConcert.venue;
   $('sumSeats').textContent = [...selected].join(', ');
-  $('sumSub').textContent   = '₹' + t.sub.toLocaleString('en-IN');
-  $('sumFee').textContent   = '₹' + t.fee.toLocaleString('en-IN');
-  $('sumGst').textContent   = '₹' + t.gst.toLocaleString('en-IN');
-  $('sumTotal').textContent = '₹' + t.total.toLocaleString('en-IN');
+  $('sumSub').textContent   = inr(t.sub);
+  $('sumFee').textContent   = inr(t.fee);
+  $('sumGst').textContent   = inr(t.gst);
+  $('sumTotal').textContent = inr(t.total);
   show('summary');
 }
 
-// ---------- payment method page ----------
+// ---------- payment ----------
 function goPayment() {
   renderPayOptions();
-  $('payTotal').textContent = '₹' + totals().total.toLocaleString('en-IN');
+  $('payTotal').textContent = inr(totals().total);
   show('payment');
 }
 
@@ -1160,38 +1401,53 @@ function payNow() {
 
 // ---------- confirm ----------
 function confirmBooking(payMethod) {
+  // Re-check capacity in case someone else booked seats meanwhile
+  const list = getEvents();
+  const ev = list.find(c => c.id === currentConcert.id);
+  const chosen = [...selected];
+
+  if (!ev || chosen.length > seatsLeft(ev)) {
+    note('Not enough seats left for this event');
+    return;
+  }
+
   const t = totals();
   const booking = {
     id: 'CB' + Date.now().toString().slice(-8),
-    concert: currentConcert.name,
-    date: `${currentConcert.date}, ${currentConcert.time}`,
-    time: currentConcert.time,
-    venue: currentConcert.venue,
-    seats: [...selected].join(', '),
-    payMethod: payMethod,
+    concert: ev.name,
+    date: `${ev.date}, ${ev.time}`,
+    time: ev.time,
+    venue: ev.venue,
+    seats: chosen.join(', '),
+    payMethod,
     total: t.total
   };
+
+  ev.bookedSeats.push(...chosen);
+  saveEvents(list);
+
   currentUser.bookings.push(booking);
   persistUser();
 
   // TODO: send the booking and payment to your payment gateway / backend here
-  $('confirmText').textContent =
-    `${booking.seats} booked for ${booking.concert} (paid by ${payMethod}).`;
+  $('confirmText').textContent = `${booking.seats} booked for ${booking.concert} (paid by ${payMethod}).`;
   $('confirmId').textContent = `Booking ID: ${booking.id}`;
   setActiveNav('nav-book');
   show('confirm');
 }
 
-// ---------- booked seats from backend ----------
+// ---------- booked seats (backend + local) ----------
 async function loadBooked() {
-  booked = new Set();
+  const localSeats = currentConcert.bookedSeats || [];
+  booked = new Set(localSeats);
   drawMap();
   try {
     const res = await fetch(`/api/concerts/${currentConcert.id}/booked`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    booked = new Set(await res.json());   // e.g. ["GOLD-I3", "SB-1-M5"]
+    const remote = await res.json();   // e.g. ["GOLD-I3", "SB-1-M5"]
+    booked = new Set([...localSeats, ...remote]);
   } catch (err) {
-    console.warn('Booked seats not loaded:', err.message);
+    console.warn('Booked seats not loaded from server:', err.message);
   }
   drawMap();
 }
@@ -1203,22 +1459,112 @@ renderChips();
 drawMap();
 updateBar();
 
-// Always ask for login when the page opens
 showAuth();
-// Ask the backend for the concert list.
-// If the backend is not reachable, keep the built-in list.
-async function loadConcerts() {
-  try {
-    const res = await fetch('/api/concerts');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const list = await res.json();
-    if (Array.isArray(list) && list.length) CONCERTS = list;
-  } catch (err) {
-    console.warn('Using built-in concerts:', err.message);
+</script>
+<script>
+(function () {
+  console.log('TTL timer loaded');
+  const HOLD_SECONDS = 180;
+  let endsAt = null;
+  let timerId = null;
+
+  // Create the timer box at the top of the screen, so it's always visible
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#2a0f2e;color:#ffb3d9;font-weight:bold;padding:10px 18px;border-radius:10px;display:none;';
+  box.innerHTML = 'Seats held for <span id="ttl-time">03:00</span>';
+  document.body.appendChild(box);
+
+  function selectedCount() {
+    const el = document.getElementById('selCount');
+    return el ? (parseInt(el.textContent, 10) || 0) : 0;
   }
-  applyFilters();
-}
-loadConcerts();
+
+  function tick() {
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    const mins = String(Math.floor(left / 60)).padStart(2, '0');
+    const secs = String(left % 60).padStart(2, '0');
+    document.getElementById('ttl-time').textContent = mins + ':' + secs;
+    if (left <= 0) {
+      stop();
+      if (typeof clearSeats === 'function') clearSeats();
+      alert('Your 3-minute hold has expired. Please select your seats again.');
+    }
+  }
+
+  function start() {
+    if (timerId) return;
+    endsAt = Date.now() + HOLD_SECONDS * 1000;
+    box.style.display = 'block';
+    tick();
+    timerId = setInterval(tick, 1000);
+  }
+
+  function stop() {
+    clearInterval(timerId);
+    timerId = null;
+    endsAt = null;
+    box.style.display = 'none';
+  }
+
+  // Check the selected seat count twice a second
+  setInterval(function () {
+    const seatView = document.getElementById('seats');
+    const onSeatPage = seatView && seatView.offsetParent !== null;
+    if (!onSeatPage) {
+      if (timerId) stop();
+      return;
+    }
+    if (selectedCount() > 0) start();
+    else if (timerId) stop();
+  }, 500);
+})();
+</script>
+<script>
+(function () {
+  function cancelBooking(booking) {
+    if (!confirm('Cancel this booking? The seats will be freed on this computer.')) return;
+
+    // Free the seats for this concert
+    const list = getEvents();
+    const ev = list.find(e => e.name === booking.concert);
+    if (ev && Array.isArray(ev.bookedSeats)) {
+      const labels = String(booking.seats).split(/,\s*/);
+      ev.bookedSeats = ev.bookedSeats.filter(s => !labels.includes(s));
+      saveEvents(list);
+    }
+
+    // Remove the booking from the user
+    currentUser.bookings = currentUser.bookings.filter(b => b !== booking);
+    persistUser();
+    renderBookings();
+    note('Booking cancelled');
+  }
+
+  // Add a Cancel button to each booking card
+  function addCancelButtons() {
+    const listEl = document.getElementById('bookingList');
+    if (!listEl || !currentUser) return;
+    const bookings = currentUser.bookings || [];
+    Array.from(listEl.children).forEach(function (card, i) {
+      if (card.querySelector('.cancel-btn')) return;
+      const booking = bookings[bookings.length - 1 - i];
+      if (!booking) return;
+      const btn = document.createElement('button');
+      btn.className = 'cancel-btn';
+      btn.textContent = 'Cancel booking';
+      btn.style.cssText = 'margin-top:10px;background:#7a1f3d;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;';
+      btn.onclick = function () { cancelBooking(booking); };
+      card.appendChild(btn);
+    });
+  }
+
+  // Run the button code every time My Bookings is drawn
+  const originalRender = renderBookings;
+  renderBookings = function () {
+    originalRender();
+    addCancelButtons();
+  };
+})();
 </script>
 </body>
 </html>
